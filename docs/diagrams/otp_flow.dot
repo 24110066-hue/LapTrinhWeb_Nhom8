@@ -1,0 +1,2 @@
+digraph G {rankdir=TB;node[shape=box,fontname="DejaVu Sans",fontsize=12];A[label="Guest submits register / reset"];B[label="Validate email / password / cooldown"];C[label="Create 6-digit OTP and store hash"];D[label="SMTP send"];E[label="Rollback on delivery error"];F[label="Enter OTP"];G[label="Check expiry / attempts / hash / single use"];H[label="Activate account OR change password
+consume OTP; invalidate old session/token on reset"];A->B->C->D;D->E[label="fail"];D->F[label="success"];F->G->H;}

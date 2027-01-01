@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Đơn hàng')}"></head><body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}"></div>
+<th:block th:if="${work}"><nav th:replace="~{fragments :: worknav}"></nav></th:block>
+<h1 class="h2" th:text="${!work?'Đơn mua của tôi':(currentUser.role.name()=='VENDOR'?'Đơn khách mua tại shop':(currentUser.role.name()=='SHIPPER'?'Đơn được phân công giao':'Quản lý đơn khách mua'))}"></h1>
+<p class="text-secondary" th:text="${work?'Các đơn trong phạm vi được phân công. Mở đơn để kiểm tra, xác nhận và xử lý giao hàng.':'Đơn mới sẽ chờ Vendor/Manager của shop xác nhận. Bạn có thể theo dõi từng bước bên dưới.'}"></p>
+<nav class="order-tabs" aria-label="Lọc trạng thái đơn hàng" th:with="base=${work?'/work/orders':'/orders'}">
+<a class="order-tab" th:classappend="${#strings.isEmpty(status)?'selected':''}" th:href="@{${base}}">Tất cả <span th:text="${orderCounts['']}"></span></a>
+<a class="order-tab" th:each="s:${orderStatuses}" th:classappend="${status==s.name()?'selected':''}" th:href="@{${base}(status=${s.name()})}"><span th:text="${s.label}"></span> <span th:text="${orderCounts[s.name()]}"></span></a>
+</nav>
+<section class="panel text-center my-4" th:if="${#lists.isEmpty(orders)}"><h2 class="h5">Chưa có đơn phù hợp</h2><p class="text-secondary mb-0">Hãy chọn trạng thái khác hoặc tải lại sau khi có đơn mới.</p></section>
+<article class="order-card" th:each="o:${orders}">
+<div class="order-card-head"><div><strong th:text="${o.shop.name}"></strong><div class="small text-secondary"><span th:text="'Đơn #'+${o.id}"></span> · <span th:text="${@fmt.date(o.createdAt)}"></span></div>
+<div class="small mt-1" th:if="${work}">Khách mua: <strong th:text="${o.buyer.name}"></strong></div></div>
+<span class="status" th:text="${work and o.status.name()=='NEW'?'Đơn mới — cần shop xác nhận':o.status.label}"></span></div>
+<div class="order-product" th:each="l:${o.lines}"><img th:src="${l.product.image}" th:alt="${l.productName}" loading="lazy"><div class="flex-grow-1"><a class="fw-semibold" th:href="@{/products/{id}(id=${l.product.id})}" th:text="${l.productName}"></a><div class="small text-secondary" th:text="'Số lượng: '+${l.quantity}"></div></div><strong th:text="${@fmt.money(l.total)}"></strong></div>
+<div class="order-card-bottom"><div><span class="small text-secondary" th:text="${o.paymentMethodLabel}+' · '+${o.paymentStateLabel}"></span>
+<p class="small mb-1 text-warning-emphasis" th:if="${o.status.name()=='NEW' and o.paymentMethod!='COD' and o.paymentState!='PAID'}">Chờ thanh toán trước khi shop xác nhận.</p>
+<p class="small mb-1 text-secondary" th:if="${!work and o.status.name()=='NEW' and (o.paymentMethod=='COD' or o.paymentState=='PAID')}">Shop đã nhận được đơn. Vui lòng chờ Vendor/Manager xác nhận.</p></div>
+<div class="text-end"><div class="mb-2">Tổng tiền: <strong class="text-primary fs-5" th:text="${@fmt.money(o.total)}"></strong></div>
+<div class="d-flex gap-2 justify-content-end flex-wrap">
+<form sec:authorize="hasAnyRole('VENDOR','MANAGER','ADMIN')" th:if="${work and o.status.name()=='NEW' and (o.paymentMethod=='COD' or o.paymentState=='PAID')}" th:action="@{/orders/{id}/status(id=${o.id})}" method="post" data-confirm="Xác nhận đã kiểm tra đơn và có thể xử lý hàng cho khách?">
+<input type="hidden" name="status" value="CONFIRMED"><button class="btn btn-primary">Xác nhận đơn</button></form>
+<form th:if="${!work and o.paymentMethod=='VNPAY' and o.status.name()=='NEW' and (o.paymentState=='PENDING' or o.paymentState=='FAILED')}" th:action="@{/orders/{id}/pay(id=${o.id})}" method="post"><button class="btn btn-primary" th:disabled="${!vnpayEnabled}">Thanh toán VNPAY</button></form>
+<form th:if="${!work and o.status.name()=='DELIVERED' and o.receivedAt==null}" th:action="@{/orders/{id}/received(id=${o.id})}" method="post" data-confirm="Bạn đã thực sự nhận được hàng của đơn này?"><button class="btn btn-success">Đã nhận hàng</button></form>
+<a th:if="${!work and o.status.name()=='DELIVERED' and o.receivedAt!=null}" class="btn btn-primary" th:href="@{/orders/{id}#reviews(id=${o.id})}">Đánh giá sản phẩm</a>
+<a class="btn btn-outline-primary" th:href="@{/orders/{id}(id=${o.id})}" th:text="${work?'Xem / xử lý đơn':'Xem chi tiết'}"></a></div></div></div>
+</article></main><footer th:replace="~{fragments :: footer}"></footer></body></html>

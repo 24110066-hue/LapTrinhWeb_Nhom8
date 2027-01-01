@@ -1,0 +1,8 @@
+digraph G {rankdir=TB;node[shape=box,fontname="DejaVu Sans",fontsize=11];U[label="UserAccount"];S[label="Shop"];P[label="Product"];C[label="Carrier"];Q[label="Coupon
+shop nullable = global"];O[label="PurchaseOrder
+buyer,shop,shipper,carrier
+status/paymentState
+address and amount snapshots"];L[label="OrderLine
+purchase_order_id, product_id
+name/quantity/price snapshots"];E[label="OrderEvent
+purchase_order_id, actor, status, note"];U->O[label="buyer / shipper"];S->O[label="1:N"];S->Q[label="1:N"];C->O[label="1:N"];O->L[label="1:N"];P->L[label="1:N"];O->E[label="1:N"];}

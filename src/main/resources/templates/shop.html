@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Trang cửa hàng')}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}">
+</header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}">
+</div>
+<section class="panel mb-4">
+<img th:if="${!#strings.isEmpty(shopProfile.banner)}" th:src="${shopProfile.banner}" alt="Banner cửa hàng" class="shop-banner">
+<span class="eyebrow text-primary">PC STORE / SHOP</span>
+<h1 th:text="${shopProfile.name}">
+</h1>
+<p class="preline" th:text="${shopProfile.description}">
+</p>
+</section>
+<h2 class="h4 mb-3">Sản phẩm của shop</h2>
+<div class="row row-cols-2 row-cols-lg-4 g-4">
+<div class="col" th:each="p:${page.content}">
+<article th:replace="~{fragments :: card(${p})}">
+</article>
+</div>
+</div>
+<p th:if="${page.empty}" class="panel">Shop chưa có sản phẩm công khai.</p>
+<nav class="mt-4">
+<ul class="pagination">
+<li class="page-item" th:each="i:${#numbers.sequence(0,T(java.lang.Math).max(0,page.totalPages-1))}" th:classappend="${i==page.number?'active':''}">
+<a class="page-link" th:href="@{/shops/{id}(id=${shopProfile.id},page=${i})}" th:text="${i+1}">
+</a>
+</li>
+</ul>
+</nav>
+</main>
+<footer th:replace="~{fragments :: footer}">
+</footer>
+</body>
+</html>

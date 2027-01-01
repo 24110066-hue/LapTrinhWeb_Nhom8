@@ -1,0 +1,8 @@
+[INFO] Replacing main artifact <workspace>/completion/WebProjectPCStore/WebPCStore/pcstore/target/pcstore-1.0.0.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to <workspace>/completion/WebProjectPCStore/WebPCStore/pcstore/target/pcstore-1.0.0.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  13.229 s
+[INFO] Finished at: 2026-12-17T10:56:33Z
+[INFO] ------------------------------------------------------------------------

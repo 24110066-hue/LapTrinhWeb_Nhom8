@@ -1,0 +1,12 @@
+target/
+data/
+uploads/
+.env
+.idea/
+*.iml
+*.log
+.tools/
+node_modules/
+pcstore-local.properties
+
+chatbot-smoke/

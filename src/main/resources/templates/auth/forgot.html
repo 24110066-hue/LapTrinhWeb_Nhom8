@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Quên mật khẩu')}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}">
+</header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}">
+</div>
+<div class="auth-panel panel">
+<h1 class="h3">Quên mật khẩu</h1>
+<p class="text-secondary">Nhập Email đã kích hoạt để nhận OTP đặt lại mật khẩu.</p>
+<form th:action="@{/auth/request}" method="post">
+<input type="hidden" name="purpose" value="RESET">
+<label class="form-label" for="email">Email</label>
+<input class="form-control mb-3" type="email" id="email" name="email" required maxlength="180">
+<button class="btn btn-primary w-100">Gửi mã OTP</button>
+</form>
+</div>
+</main>
+<footer th:replace="~{fragments :: footer}">
+</footer>
+</body>
+</html>

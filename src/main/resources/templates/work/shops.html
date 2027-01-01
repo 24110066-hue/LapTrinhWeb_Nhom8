@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Quản lý trang shop')}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}">
+</header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}">
+</div>
+<nav th:replace="~{fragments :: worknav}">
+</nav>
+<h1 class="h2 mb-4">Trang chủ cửa hàng</h1>
+<section class="panel mb-4" th:each="s:${scopeShops}">
+<div class="d-flex justify-content-between">
+<h2 class="h4" th:text="${s.name}">
+</h2>
+<span class="status" th:text="${s.active?'Đang hoạt động':'Chờ duyệt / tạm ngưng'}">
+</span>
+</div>
+<form class="row g-3" th:action="@{/seller/shops/{id}(id=${s.id})}" method="post" enctype="multipart/form-data">
+<div class="col-md-5">
+<label class="form-label w-100">Tên cửa hàng<input class="form-control" name="name" th:value="${s.name}" minlength="3" maxlength="100" required>
+</label>
+<label class="form-label w-100 mt-3">Ảnh banner<input class="form-control" type="file" name="banner" accept="image/jpeg,image/png,image/gif,image/webp">
+</label>
+</div>
+<div class="col-md-7">
+<label class="form-label w-100">Giới thiệu<textarea class="form-control" name="description" rows="5" minlength="10" maxlength="3000" required th:text="${s.description}">
+</textarea>
+</label>
+</div>
+<div class="col-12">
+<button class="btn btn-primary">Lưu trang shop</button> <a class="btn btn-outline-dark" th:if="${s.active}" th:href="@{/shops/{id}(id=${s.id})}">Xem công khai</a>
+</div>
+</form>
+<form class="row g-3 border-top pt-3 mt-3" th:action="@{/seller/shops/{id}/contact(id=${s.id})}" method="post">
+<div class="col-md-8"><label class="form-label w-100">Địa chỉ chi nhánh<input class="form-control" name="address" th:value="${s.address}" minlength="5" maxlength="300" required></label></div>
+<div class="col-md-4"><label class="form-label w-100">Điện thoại<input class="form-control" name="phone" th:value="${s.phone}" pattern="[+]?[0-9]{9,15}" required></label></div>
+<div class="col-12"><button class="btn btn-outline-primary">Lưu địa chỉ và liên hệ</button></div>
+</form>
+</section>
+<p class="panel" th:if="${#lists.isEmpty(scopeShops)}">Chưa có shop được phân công.</p>
+</main>
+<footer th:replace="~{fragments :: footer}">
+</footer>
+</body>
+</html>

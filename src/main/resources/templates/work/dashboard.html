@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Không gian làm việc')}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}">
+</header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}">
+</div>
+<nav th:replace="~{fragments :: worknav}">
+</nav>
+<span class="eyebrow text-primary" th:text="${currentUser.role}">
+</span>
+<h1 class="mb-2">Tổng quan hoạt động</h1>
+<p class="text-secondary mb-4">Thống kê trong phạm vi được phân công. Doanh thu chỉ tính đơn đang ở trạng thái đã giao.</p>
+<div class="row g-3 mb-4">
+<div class="col-6 col-lg-3">
+<div class="panel">
+<div class="small text-secondary">Tổng đơn hàng</div>
+<div class="stat-number" th:text="${orderCount}">
+</div>
+</div>
+</div>
+<div class="col-6 col-lg-3">
+<div class="panel">
+<div class="small text-secondary">Đã giao</div>
+<div class="stat-number" th:text="${deliveredCount}">
+</div>
+</div>
+</div>
+<div class="col-6 col-lg-3">
+<div class="panel">
+<div class="small text-secondary">Đơn mới</div>
+<div class="stat-number" th:text="${newCount}">
+</div>
+</div>
+</div>
+<div class="col-6 col-lg-3" sec:authorize="hasAnyRole('VENDOR','MANAGER','ADMIN')">
+<div class="panel">
+<div class="small text-secondary">Doanh thu shop sau chiết khấu</div>
+<div class="fw-bold text-primary mt-2" th:text="${@fmt.money(revenue)}">
+</div>
+</div>
+</div>
+</div>
+<section class="panel mb-4" th:if="${revenueReport != null}">
+<h2 class="h4">Doanh thu theo ngày giao hàng</h2>
+<p class="small text-secondary">Chỉ tính đơn hiện đã giao, theo ngày giao tại Việt Nam; không gồm phí vận chuyển. Đơn đã trả/hoàn không tính. Số liệu giới hạn trong các shop bạn được quản lý.</p>
+<form method="get" th:action="@{/work}" class="row g-3 align-items-end mb-3">
+<div class="col-sm-4"><label class="form-label w-100">Từ ngày<input class="form-control" type="date" name="from" th:value="${revenueReport.from}" required></label></div>
+<div class="col-sm-4"><label class="form-label w-100">Đến ngày<input class="form-control" type="date" name="to" th:value="${revenueReport.to}" required></label></div>
+<div class="col-sm-4"><button class="btn btn-primary">Lọc</button> <a class="btn btn-outline-primary" th:href="@{/work/revenue.csv(from=${revenueReport.from},to=${revenueReport.to})}">Xuất CSV</a></div>
+</form>
+<div class="table-responsive"><table class="table"><thead><tr><th>Ngày giao</th><th>Số đơn</th><th>Tiền hàng</th><th>Giảm giá</th><th>Chiết khấu</th><th>Doanh thu shop</th></tr></thead><tbody>
+<tr th:each="r:${revenueReport.rows}"><td th:text="${r.day}"></td><td th:text="${r.count}"></td><td th:text="${@fmt.money(r.goods)}"></td><td th:text="${@fmt.money(r.discount)}"></td><td th:text="${@fmt.money(r.fee)}"></td><td th:text="${@fmt.money(r.net)}"></td></tr>
+<tr th:if="${#lists.isEmpty(revenueReport.rows)}"><td colspan="6">Chưa có đơn đã giao trong khoảng này.</td></tr>
+</tbody></table></div>
+<p class="mb-0">Tổng doanh thu shop trong kỳ: <strong class="text-primary" th:text="${@fmt.money(revenueReport.net)}"></strong></p>
+</section>
+<div class="row g-4">
+<div class="col-lg-7">
+<section class="panel">
+<h2 class="h5">Đơn hàng theo trạng thái</h2>
+<div class="d-flex justify-content-between border-bottom py-2" th:each="entry:${statusCounts}">
+<span th:text="${entry.key}">
+</span>
+<strong th:text="${entry.value}">
+</strong>
+</div>
+</section>
+</div>
+<div class="col-lg-5">
+<section class="panel">
+<h2 class="h5">Bắt đầu công việc</h2>
+<a class="btn btn-primary d-block mb-2" th:href="@{/work/orders}">Xử lý đơn hàng →</a>
+<a class="btn btn-outline-primary d-block mb-2" sec:authorize="hasAnyRole('VENDOR','MANAGER','ADMIN')" th:href="@{/seller/products}">Quản lý sản phẩm →</a>
+<a class="btn btn-outline-dark d-block" th:href="@{/orders}">Đơn mua cá nhân</a>
+<p class="small text-secondary mt-3" sec:authorize="hasRole('SHIPPER')">Bạn chỉ nhìn thấy đơn được giao cho tài khoản của mình. Cập nhật theo thứ tự: đã lấy hàng → đang giao → đã giao.</p>
+<div th:each="s:${scopeShops}" class="small mt-3">
+<strong th:text="${s.name}">
+</strong>
+<span class="badge ms-2" th:classappend="${s.active?'text-bg-success':'text-bg-warning'}" th:text="${s.active?'Đang hoạt động':'Chờ duyệt / tạm ngưng'}">
+</span>
+<p class="text-secondary" th:text="'Chiết khấu nền tảng: '+${s.commission}+'%'">
+</p>
+</div>
+<div sec:authorize="hasAnyRole('ADMIN','MANAGER')" class="border-top pt-3 mt-3">Tổng chiết khấu nền tảng: <strong th:text="${@fmt.money(fees)}">
+</strong>
+</div>
+</section>
+</div>
+</div>
+</main>
+<footer th:replace="~{fragments :: footer}">
+</footer>
+</body>
+</html>

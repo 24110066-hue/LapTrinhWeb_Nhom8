@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Quản lý sản phẩm')}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}">
+</header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}">
+</div>
+<nav th:replace="~{fragments :: worknav}">
+</nav>
+<div class="d-flex justify-content-between mb-4">
+<h1 class="h2">Sản phẩm trong phạm vi quản lý</h1>
+<a class="btn btn-primary align-self-center" th:href="@{/seller/products/edit}">+ Thêm sản phẩm</a>
+</div>
+<div class="panel">
+<div class="table-responsive">
+<table class="table">
+<thead>
+<tr>
+<th>Sản phẩm</th>
+<th>Shop</th>
+<th>Giá bán</th>
+<th>Tồn / đã bán</th>
+<th>Hiển thị</th>
+<th>Thao tác</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="p:${products}">
+<td>
+<div class="d-flex gap-2 align-items-center">
+<img class="small-image" th:src="${p.image}" alt="">
+<span th:text="${p.name}">
+</span>
+</div>
+</td>
+<td th:text="${p.shop.name}">
+</td>
+<td th:text="${@fmt.money(p.salePrice)}">
+</td>
+<td th:text="${p.stock}+' / '+${p.sold}">
+</td>
+<td th:text="${p.active?'Đang bật':'Đang ẩn'}">
+</td>
+<td>
+<a class="btn btn-sm btn-outline-primary" th:href="@{/seller/products/edit(id=${p.id})}">Sửa</a>
+<form class="d-inline" th:action="@{/seller/products/{id}/toggle(id=${p.id})}" method="post">
+<button class="btn btn-sm btn-outline-dark" th:text="${p.active?'Ẩn':'Hiện'}">
+</button>
+</form>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="empty" th:if="${#lists.isEmpty(products)}">Chưa có sản phẩm. Thêm sản phẩm cho shop của bạn.</p>
+</div>
+</main>
+<footer th:replace="~{fragments :: footer}">
+</footer>
+</body>
+</html>

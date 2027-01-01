@@ -1,0 +1,14 @@
+Kiểm thử ngày 30/12/2026 trên bản ZIP có mã nguồn trùng khớp trước đó; src/, database/ và pom.xml trùng nội dung với ZIP hiện tại. Java 17 / Maven 3.9.9 / H2.
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.231 s -- in vn.pcstore.VscodeMailConfigurationTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 79.51 s -- in vn.pcstore.BuyNowTests
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.918 s -- in vn.pcstore.CompletionTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.49 s -- in vn.pcstore.TransportTests
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.369 s -- in vn.pcstore.OrderUiTests
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.36 s -- in vn.pcstore.EmailOtpTests
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.59 s -- in vn.pcstore.MarketplaceTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.133 s -- in vn.pcstore.ConcurrencyTests
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.264 s -- in vn.pcstore.PaymentCheckoutTests
+[INFO] Tests run: 69, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Total time:  02:48 min
+[INFO] Finished at: 2026-12-30T10:44:51Z

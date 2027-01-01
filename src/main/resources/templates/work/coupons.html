@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Quản lý khuyến mãi')}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}">
+</header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}">
+</div>
+<nav th:replace="~{fragments :: worknav}">
+</nav>
+<h1 class="h2 mb-4">Chương trình khuyến mãi</h1>
+<div class="panel mb-4">
+<div class="table-responsive">
+<table class="table">
+<thead>
+<tr>
+<th>Mã</th>
+<th>Phạm vi</th>
+<th>Ưu đãi</th>
+<th>Lượt dùng</th>
+<th>Đến ngày</th>
+<th>
+</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="c:${coupons}">
+<td th:text="${c.code}">
+</td>
+<td th:text="${c.shop==null?'Toàn hệ thống':c.shop.name}">
+</td>
+<td>
+<span th:text="${c.kind=='SHIPPING'?'Giảm phí ship':c.percent+'%'}">
+</span>
+<br>
+<span class="small" th:text="'Tối đa '+${@fmt.money(c.maxDiscount)}">
+</span>
+<span th:unless="${c.active}" class="badge text-bg-secondary">Tắt</span>
+</td>
+<td th:text="${c.used}+'/'+${c.usageLimit}">
+</td>
+<td th:text="${@fmt.date(c.endsAt)}">
+</td>
+<td>
+<a th:href="@{/seller/coupons(id=${c.id})}">Chỉnh sửa</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<section class="panel">
+<h2 class="h4" th:text="${coupon.id==null?'Tạo mã mới':'Chỉnh sửa mã '+coupon.code}">
+</h2>
+<form class="row g-3" th:action="@{/seller/coupons}" method="post">
+<input type="hidden" name="id" th:value="${coupon.id}">
+<div class="col-md-4">
+<label class="form-label w-100">Mã<input class="form-control" name="code" th:value="${coupon.code}" pattern="[A-Za-z0-9_-]{3,30}" required>
+</label>
+</div>
+<div class="col-md-4">
+<label class="form-label w-100">Phạm vi<select class="form-select" name="shopId">
+<option sec:authorize="hasRole('ADMIN')" value="">Toàn hệ thống</option>
+<option th:each="s:${scopeShops}" th:value="${s.id}" th:text="${s.name}" th:selected="${coupon.shop!=null and coupon.shop.id==s.id}">
+</option>
+</select>
+</label>
+</div>
+<div class="col-md-4">
+<label class="form-label w-100">Loại<select class="form-select" name="kind">
+<option value="PERCENT" th:selected="${coupon.kind=='PERCENT'}">Giảm % sản phẩm</option>
+<option value="SHIPPING" th:selected="${coupon.kind=='SHIPPING'}">Giảm phí vận chuyển</option>
+</select>
+</label>
+</div>
+<div class="col-md-3">
+<label class="form-label w-100">Phần trăm tiền hàng (1–80)<input class="form-control" name="percent" type="number" min="1" max="80" th:value="${coupon.percent}" required>
+</label>
+</div>
+<div class="col-md-3">
+<label class="form-label w-100">Đơn tối thiểu (₫)<input class="form-control" name="minOrder" type="number" min="0" th:value="${coupon.minOrder}" required>
+</label>
+</div>
+<div class="col-md-3">
+<label class="form-label w-100">Giảm tối đa / phí ship (₫)<input class="form-control" name="maxDiscount" type="number" min="1" th:value="${coupon.maxDiscount}" required>
+</label>
+</div>
+<div class="col-md-3">
+<label class="form-label w-100">Giới hạn lượt<input class="form-control" name="usageLimit" type="number" min="1" max="1000000" th:value="${coupon.usageLimit}" required>
+</label>
+</div>
+<div class="col-md-3">
+<label class="form-label w-100">Gia hạn từ hôm nay (ngày)<input class="form-control" name="days" type="number" min="1" max="365" value="30" required>
+</label>
+</div>
+<div class="col-md-9 d-flex align-items-center">
+<label>
+<input type="checkbox" name="active" value="true" th:checked="${coupon.active}"> Đang hoạt động</label>
+</div>
+<div class="col-12">
+<button class="btn btn-primary">Lưu khuyến mãi</button> <a class="btn btn-light" th:href="@{/seller/coupons}">Tạo mã khác</a>
+</div>
+</form>
+</section>
+</main>
+<footer th:replace="~{fragments :: footer}">
+</footer>
+</body>
+</html>

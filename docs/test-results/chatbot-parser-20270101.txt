@@ -1,0 +1,14 @@
+PASS Vietnamese million budget
+PASS decimal million
+PASS compact million
+PASS grouped VND
+PASS thousand budget
+PASS compact GPU model
+PASS exact Ti match
+PASS no false Ti match
+PASS no fake product
+PASS PC intent
+PASS board model
+PASS follow-up intent
+PASS clarify generic intent
+PASS 13/13 parser checks

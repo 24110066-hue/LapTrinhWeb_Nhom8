@@ -1,0 +1,1 @@
+PASS mocked DOM/fetch: open, send, CSRF serialization, safe text, real ID link, follow-up, 429, 403, empty input, Escape.

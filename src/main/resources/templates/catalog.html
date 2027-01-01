@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Linh kiện PC')}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}">
+</header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}">
+</div>
+<section th:if="${home}" class="hero mb-4">
+<div class="row align-items-center g-0">
+<div class="col-lg-7 p-4 p-lg-5">
+<span class="eyebrow">BUILD YOUR NEXT LEVEL</span>
+<h1>Cấu hình mạnh.<br>
+<span>Trải nghiệm khác.</span>
+</h1>
+<p class="hero-copy">Khám phá linh kiện và PC gaming từ hệ thống cửa hàng. Chọn đúng hiệu năng cho công việc và cuộc chơi của bạn.</p>
+<div class="d-flex gap-3 flex-wrap">
+<a class="btn btn-primary btn-lg" th:href="@{/products}">Khám phá sản phẩm ↗</a>
+<a class="btn btn-outline-light btn-lg" th:href="@{/shops}">Hệ thống cửa hàng</a>
+</div>
+<div class="hero-facts mt-4">CPU / VGA / RAM / SSD / PC GAMING</div>
+</div>
+<div class="col-lg-5 hero-art">
+<img th:src="@{/assets/products/pcquangcao.jpg}"
+     alt="PC gaming"
+     width="600"
+     height="480">
+</div>
+</div>
+</section>
+<div th:if="${home}" class="row g-3 mb-4 small">
+<div class="col-md-4">
+<div class="benefit">01 <strong>Lựa chọn từ nhiều shop</strong>
+<span>So sánh theo nhu cầu của bạn</span>
+</div>
+</div>
+<div class="col-md-4">
+<div class="benefit">02 <strong>Thanh toán linh hoạt</strong>
+<span>COD hoặc VNPAY sandbox</span>
+</div>
+</div>
+<div class="col-md-4">
+<div class="benefit">03 <strong>Theo dõi đơn trực tiếp</strong>
+<span>Cập nhật tiến trình vận chuyển</span>
+</div>
+</div>
+</div>
+<div class="d-flex align-items-end justify-content-between gap-3 mb-3">
+<div>
+<div class="eyebrow text-primary">PC STORE / CATALOG</div>
+<h2 th:text="${home?(guestHome?'Sản phẩm bán trên 10 chiếc':'20 sản phẩm mới nhất'):'Khám phá linh kiện'}">
+</h2>
+<p class="text-secondary mb-0" th:if="${home and guestHome}">Sắp xếp theo số lượng đã bán từ cao đến thấp.</p>
+</div>
+<a th:if="${home}" th:href="@{/products(kind=${guestHome?'best':'new'})}" class="text-nowrap">Xem tất cả →</a>
+</div>
+<div class="d-flex gap-2 flex-wrap mb-4">
+<a class="btn btn-sm btn-outline-dark" th:href="@{/products(kind='new')}">20 mới nhất</a>
+<a class="btn btn-sm btn-outline-dark" th:href="@{/products(kind='best')}">20 bán chạy</a>
+<a class="btn btn-sm btn-outline-dark" th:href="@{/products(kind='rating')}">20 đánh giá cao</a>
+<a class="btn btn-sm btn-outline-dark" th:href="@{/products(kind='favorites')}">20 yêu thích nhất</a>
+</div>
+<form th:unless="${home}" th:action="@{/products}" method="get" class="panel mb-4">
+<div class="row g-3 align-items-end">
+<div class="col-md-3">
+<label class="form-label" for="keyword">Từ khóa</label>
+<input class="form-control" id="keyword" name="q" maxlength="100" th:value="${q}" placeholder="Tên hoặc thương hiệu">
+</div>
+<div class="col-md-2">
+<label class="form-label" for="category">Danh mục</label>
+<select class="form-select" id="category" name="category">
+<option value="">Tất cả</option>
+<option th:each="c:${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${categoryId==c.id}">
+</option>
+</select>
+</div>
+<div class="col-md-2">
+<label class="form-label" for="shop">Cửa hàng</label>
+<select class="form-select" id="shop" name="shop">
+<option value="">Tất cả</option>
+<option th:each="s:${shops}" th:value="${s.id}" th:text="${s.name}" th:selected="${shopId==s.id}">
+</option>
+</select>
+</div>
+<div class="col-md-2">
+<label class="form-label" for="min">Giá từ (₫)</label>
+<input type="number" min="0" class="form-control" id="min" name="min" th:value="${min}">
+</div>
+<div class="col-md-2">
+<label class="form-label" for="max">Đến (₫)</label>
+<input type="number" min="0" class="form-control" id="max" name="max" th:value="${max}">
+</div>
+<div class="col-md-1">
+<button class="btn btn-primary w-100">Lọc</button>
+</div>
+<div class="col-md-3">
+<label class="form-label" for="sort">Sắp xếp</label>
+<select class="form-select" name="sort" id="sort">
+<option value="">Theo danh sách</option>
+<option value="price-asc" th:selected="${sort=='price-asc'}">Giá tăng dần</option>
+<option value="price-desc" th:selected="${sort=='price-desc'}">Giá giảm dần</option>
+</select>
+</div>
+<input type="hidden" name="kind" th:value="${kind}">
+<div class="col-md-6 small text-secondary">Hiển thị <span th:text="${page.totalElements}">
+</span> sản phẩm phù hợp.</div>
+<div class="col-md-3 text-md-end">
+<a th:href="@{/products}">Xóa bộ lọc</a>
+</div>
+</div>
+</form>
+<div class="row row-cols-2 row-cols-lg-4 g-3 g-lg-4">
+<div class="col" th:each="p:${page.content}">
+<article th:replace="~{fragments :: card(${p})}">
+</article>
+</div>
+</div>
+<div th:if="${page.empty}" class="panel text-center py-5">Chưa có sản phẩm phù hợp với bộ lọc.</div>
+<nav th:if="${page.totalPages > 1}" class="mt-4" aria-label="Phân trang">
+<ul class="pagination justify-content-center">
+<li class="page-item" th:each="i:${#numbers.sequence(0,T(java.lang.Math).max(0,page.totalPages-1))}" th:classappend="${i==page.number?'active':''}">
+<a class="page-link" th:if="${home}" th:href="@{/(page=${i})}" th:text="${i+1}"></a>
+<a class="page-link" th:unless="${home}" th:href="@{/products(page=${i},q=${q},category=${categoryId},shop=${shopId},min=${min},max=${max},sort=${sort},kind=${kind})}" th:text="${i+1}">
+</a>
+</li>
+</ul>
+</nav>
+</main>
+<footer th:replace="~{fragments :: footer}">
+</footer>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title th:text="${title}+' | PC Store'">PC Store</title>
+<link rel="stylesheet" th:href="@{/vendor/bootstrap.min.css}">
+<link rel="stylesheet" th:href="@{/assets/app.css(v=3)}">
+<script th:src="@{/assets/chatbot.js(v=4)}" defer></script>
+<meta name="description" content="PC Store — chuỗi cửa hàng linh kiện máy tính. Tìm cấu hình phù hợp, mua linh kiện từ các shop.">
+</head>
+<body>
+<header th:fragment="header">
+<div class="topline">
+<div class="container d-flex justify-content-between gap-3">
+<span>PC STORE · LINH KIỆN &amp; CẤU HÌNH MÁY TÍNH</span>
+<span class="d-none d-md-inline">Tư vấn cấu hình · Theo dõi giao hàng trực tiếp</span>
+</div>
+</div>
+<nav class="navbar navbar-expand-lg bg-white border-bottom py-3">
+<div class="container">
+<a class="navbar-brand brand" th:href="@{/}">
+<span class="brand-symbol">P/</span> PC<span class="text-primary">STORE</span>
+</a>
+<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navigation" aria-controls="navigation" aria-expanded="false" aria-label="Mở menu">
+<span class="navbar-toggler-icon">
+</span>
+</button>
+<div class="collapse navbar-collapse" id="navigation">
+<form class="d-flex ms-lg-4 me-auto flex-grow-1 searchbar" th:action="@{/products}" method="get" role="search">
+<input class="form-control" name="q" aria-label="Tìm sản phẩm" placeholder="Tìm CPU, VGA, SSD, PC gaming…" th:value="${q}">
+<button class="btn btn-primary" type="submit">Tìm kiếm</button>
+</form>
+<div class="d-flex flex-wrap gap-2 align-items-center mt-3 mt-lg-0">
+<a class="btn btn-light" th:href="@{/shops}">Cửa hàng</a>
+<a class="btn btn-light" th:href="@{/chatbot}">Tư vấn AI</a>
+<a class="btn btn-outline-primary" th:href="@{/cart}">Giỏ hàng</a>
+<a sec:authorize="isAnonymous()" class="btn btn-dark" th:href="@{/login}">Đăng nhập</a>
+<div sec:authorize="isAuthenticated()" class="dropdown">
+<button class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown" th:text="${currentUser != null ? currentUser.name : 'Tài khoản'}">Tài khoản</button>
+<ul class="dropdown-menu dropdown-menu-end">
+<li>
+<a class="dropdown-item" th:href="@{/account}">Hồ sơ &amp; địa chỉ</a>
+</li>
+<li>
+<a class="dropdown-item" th:href="@{/orders}">Đơn mua của tôi</a>
+</li>
+<li>
+<a class="dropdown-item" th:href="@{/account/saved}">Yêu thích / đã xem</a>
+</li>
+<li sec:authorize="hasAnyRole('VENDOR','MANAGER')">
+<a class="dropdown-item" th:href="@{/work/orders}">Đơn khách mua tại shop</a>
+</li>
+<li>
+<a class="dropdown-item" th:href="@{/work}">Không gian làm việc</a>
+</li>
+<li>
+<form th:action="@{/logout}" method="post">
+<button class="dropdown-item" type="submit">Đăng xuất</button>
+</form>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</nav>
+<div class="bg-white border-bottom">
+<div class="container d-flex gap-4 py-2 overflow-auto small text-nowrap">
+<a th:href="@{/products}">Tất cả sản phẩm</a>
+<a th:each="c:${categories}" th:href="@{/products(category=${c.id})}" th:text="${c.name}">
+</a>
+<a th:href="@{/products(kind='best')}">Bán chạy</a>
+<a th:href="@{/products(kind='new')}">Mới nhất</a>
+</div>
+</div>
+</header>
+<div th:fragment="alerts">
+<div class="alert alert-success" th:if="${success}" th:text="${success}">
+</div>
+<div id="live-notice" class="alert alert-info d-none" role="status" aria-live="polite">
+</div>
+</div>
+<article th:fragment="card(p)" class="card product-card h-100">
+<div class="product-visual">
+<a th:href="@{/products/{id}(id=${p.id})}">
+<img loading="lazy" th:src="${p.image}" th:alt="${p.name}" width="400" height="300">
+</a>
+<span class="badge bg-primary discount" th:if="${p.discountPercent > 0}" th:text="'-'+${p.discountPercent}+'%'">
+</span>
+</div>
+<div class="card-body d-flex flex-column">
+<div class="small text-secondary mb-2" th:text="${p.shop.name}+' · '+${p.brand}">
+</div>
+<a class="product-name" th:href="@{/products/{id}(id=${p.id})}" th:text="${p.name}">
+</a>
+<div class="small text-secondary mt-2 mb-3">
+<span class="text-warning">★</span> <span th:text="${@fmt.rating(p.rating)}">
+</span> <span class="mx-1">·</span> Đã bán <span th:text="${p.sold}">
+</span>
+</div>
+<div class="mt-auto">
+<del class="small text-secondary d-block" th:if="${p.discountPercent > 0}" th:text="${@fmt.money(p.price)}">
+</del>
+<strong class="price" th:text="${@fmt.money(p.salePrice)}">
+</strong>
+<div class="d-flex justify-content-between align-items-center mt-3">
+<span class="small" th:classappend="${p.stock>0?'text-success':'text-danger'}" th:text="${p.stock>0?'● Còn hàng':'Hết hàng'}">
+</span>
+<a class="btn btn-sm btn-outline-primary" th:href="@{/products/{id}(id=${p.id})}">Xem chi tiết ↗</a>
+</div>
+</div>
+</div>
+</article>
+<nav th:fragment="worknav" class="work-nav mb-4 d-flex gap-2 flex-wrap">
+<a class="btn btn-light" th:href="@{/work}">Tổng quan</a>
+<a class="btn btn-light" th:href="@{/work/orders}">Đơn hàng</a>
+<a sec:authorize="hasAnyRole('VENDOR','MANAGER','ADMIN')" class="btn btn-light" th:href="@{/seller/products}">Sản phẩm</a>
+<a sec:authorize="hasAnyRole('VENDOR','MANAGER','ADMIN')" class="btn btn-light" th:href="@{/seller/shops}">Trang shop</a>
+<a sec:authorize="hasAnyRole('VENDOR','MANAGER','ADMIN')" class="btn btn-light" th:href="@{/seller/coupons}">Khuyến mãi</a>
+<a sec:authorize="hasAnyRole('MANAGER','ADMIN')" class="btn btn-light" th:href="@{/manage/users}">Người dùng</a>
+<a sec:authorize="hasAnyRole('MANAGER','ADMIN')" class="btn btn-light" th:href="@{/manage/settings}">Cấu hình hệ thống</a>
+</nav>
+<footer th:fragment="footer" class="footer mt-5">
+<div class="container py-5">
+<a class="brand text-white d-inline-block mb-4" th:href="@{/}">PCStore</a>
+<div class="row g-4">
+<section class="col-lg-5"><h2 class="h5 text-white">Về PCStore</h2>
+<p class="text-white-50">PCStore là đơn vị chuyên cung cấp PC GAMING , PC ĐỒ HỌA , PC Đẹp và các sản phẩm linh kiện máy tính giá tốt.</p></section>
+<section class="col-sm-6 col-lg-3"><h2 class="h5 text-white">Thông tin liên hệ</h2>
+<address class="text-white-50 mb-0">Số 122 Dĩ An, Thủ Đức, TPHCM<br>
+<a class="text-white d-inline-block mt-2" href="tel:0376231388">0376231388</a><br>
+<a class="text-white" href="mailto:pcstore123@gmail.com">pcstore123@gmail.com</a></address></section>
+<nav class="col-sm-6 col-lg-4" aria-label="Chính sách"><h2 class="h5 text-white">Chính sách</h2>
+<ul class="list-unstyled footer-policy">
+<li><a href="https://ttgshop.vn/chinh-sach-bao-mat">Chính Sách Bảo Mật</a></li>
+<li><a href="https://ttgshop.vn/quy-dinh-bao-hanh">Quy Định Bảo Hành</a></li>
+<li><a href="https://ttgshop.vn/chinh-sach-doi-tra">Chính Sách Đổi Trả</a></li>
+<li><a href="https://ttgshop.vn/dieu-khoan-su-dung">Điều khoản sử dụng</a></li>
+<li><a href="https://ttgshop.vn/chinh-sach-van-chuyen-va-kiem-hang">Chính sách vận chuyển &amp; kiểm hàng</a></li>
+</ul></nav></div><a class="small text-white-50 d-inline-block mt-4" th:href="@{/assets/products/credits.html}">Nguồn ảnh tham khảo</a></div>
+<nav class="contact-float" aria-label="Liên hệ tư vấn PCStore">
+<a class="contact-float-link contact-messenger" href="https://www.facebook.com/ender.verus.5/" target="_blank" rel="noopener noreferrer" aria-label="Liên hệ Facebook / Messenger (mở tab mới)" title="Liên hệ Facebook / Messenger">
+<span class="contact-float-label" aria-hidden="true">Facebook / Messenger</span>
+<svg class="contact-float-icon" viewBox="0 0 64 64" width="60" height="60" aria-hidden="true" focusable="false">
+<path fill="currentColor" d="M32 6C16.5 6 5 16.7 5 31c0 8.1 3.7 15.2 10 19.9V59l8-4.4c2.9.8 5.9 1.3 9 1.3 15.5 0 27-10.7 27-25S47.5 6 32 6Z"/>
+<path fill="#0785ff" d="m15 39 15-16 9 7 11-7-15 16-9-7Z"/>
+</svg>
+</a>
+<a class="contact-float-link contact-zalo" href="https://chat.zalo.me/" target="_blank" rel="noopener noreferrer" aria-label="Mở Zalo Web để nhắn tin (mở tab mới)" title="Mở Zalo Web">
+<span class="contact-float-label" aria-hidden="true">Nhắn tin qua Zalo</span>
+<svg class="contact-float-icon" viewBox="0 0 64 64" width="60" height="60" aria-hidden="true" focusable="false">
+<path fill="#fff" d="M32 5C17 5 6 15.5 6 30c0 7.6 2.4 13 7.3 17.9L10 57l12-4.2c3 1 6.4 1.5 10 1.5 15 0 26-10.5 26-24.3S47 5 32 5Z"/>
+<text x="32" y="38" text-anchor="middle" fill="#0669ff" font-family="Arial, sans-serif" font-size="23" font-weight="700" letter-spacing="-1.4">Zalo</text>
+</svg>
+</a>
+</nav>
+<!-- Public, CSRF-protected product consultation. -->
+<details id="pc-chatbot" class="pc-chatbot">
+  <summary id="chat-launch" class="pc-chat-launch btn btn-primary"
+      aria-controls="chat-panel" title="Mở hoặc đóng trợ lý PCStore">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-5 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M12 1v4M7 11h.01M17 11h.01M8 15h8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+    </svg><span>Trợ lý PC</span>
+  </summary>
+  <section id="chat-panel" class="pc-chat-panel" aria-labelledby="chat-title">
+    <div class="pc-chat-header">
+      <div><strong id="chat-title">Trợ lý PCStore</strong><small>Tra cứu sản phẩm và tư vấn AI</small></div>
+      <button type="button" id="chat-close" class="btn-close btn-close-white" aria-label="Đóng trợ lý"></button>
+    </div>
+    <div id="chat-messages" class="pc-chat-messages" role="log" aria-live="polite" aria-label="Nội dung trò chuyện">
+      <p class="pc-chat-bubble pc-chat-bot">Xin chào! Bạn muốn tìm sản phẩm hoặc tư vấn cấu hình với ngân sách bao nhiêu? Mình có thể tra cứu mọi danh mục đang bán tại PCStore, kể cả sản phẩm mới.</p>
+    </div>
+    <div class="pc-chat-quick" aria-label="Câu hỏi gợi ý">
+      <button type="button" class="btn btn-sm btn-outline-primary" data-chat-question="Chuột">Chuột</button>
+      <button type="button" class="btn btn-sm btn-outline-primary" data-chat-question="Màn hình dưới 3 triệu">Màn hình dưới 3 triệu</button>
+      <button type="button" class="btn btn-sm btn-outline-primary" data-chat-question="Thanh toán COD thế nào?">Thanh toán</button>
+    </div>
+    <form id="chat-form" class="pc-chat-form" method="post" th:action="@{/chatbot/ask}"
+        th:attr="data-api-url=@{/chatbot/message},data-products-url=@{/products/}">
+      <label class="visually-hidden" for="chat-input">Câu hỏi của bạn</label>
+      <input id="chat-input" name="message" type="text" maxlength="500" required
+          autocomplete="off" class="form-control" placeholder="Ví dụ: RTX 4060 còn hàng không?">
+      <button id="chat-send" type="submit" class="btn btn-primary" aria-label="Gửi câu hỏi">Gửi</button>
+    </form>
+    <div class="pc-chat-footer">
+      <a th:href="@{/chatbot}" class="text-primary fw-semibold">Mở trang tư vấn đầy đủ</a>
+      <span class="d-block mt-1">Không gửi mật khẩu, OTP hay thông tin cá nhân.</span>
+    </div>
+  </section>
+</details>
+<script th:src="@{/vendor/bootstrap.bundle.min.js}">
+</script>
+<script th:src="@{/assets/app.js}" th:attr="data-auth=${currentUser!=null}">
+</script>
+</footer>
+</body>
+</html>

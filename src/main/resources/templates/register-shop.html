@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Mở cửa hàng')}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}">
+</header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}">
+</div>
+<section class="panel auth-panel">
+<span class="eyebrow text-primary">BECOME A SELLER</span>
+<h1 class="h3">Đăng ký cửa hàng</h1>
+<p class="text-secondary">Tạo shop, thêm sản phẩm và quản lý đơn hàng. Shop sẽ xuất hiện sau khi Admin duyệt.</p>
+<form th:action="@{/account/shop}" method="post">
+<label class="form-label" for="name">Tên cửa hàng</label>
+<input class="form-control mb-3" id="name" name="name" required minlength="3" maxlength="100">
+<label class="form-label" for="description">Giới thiệu cửa hàng</label>
+<textarea class="form-control mb-3" id="description" name="description" rows="5" required minlength="10" maxlength="3000">
+</textarea>
+<button class="btn btn-primary w-100">Gửi đăng ký</button>
+</form>
+</section>
+</main>
+<footer th:replace="~{fragments :: footer}">
+</footer>
+</body>
+</html>

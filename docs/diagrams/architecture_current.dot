@@ -1,0 +1,10 @@
+digraph G { graph [rankdir=LR, bgcolor="white", pad="0.12", nodesep="0.28", ranksep="0.4", dpi=180]; node [shape=box, style="rounded,filled", fillcolor="#EAF2FF", color="#3863A4", fontname="DejaVu Sans", fontsize=11, margin="0.15,0.11"]; edge [color="#526783",fontname="DejaVu Sans",fontsize=9,arrowsize=.7]; browser [label="6 vai trò
+Bootstrap / Thymeleaf"]; web [label="WEB – Controller
+Spring Security
+Session / CSRF / JWT",fillcolor="#D6E9FF"]; svc [label="SERVICE
+Nghiệp vụ, quyền
+Transaction",fillcolor="#D6E9FF"]; repo [label="REPOSITORY
+JPA / projection",fillcolor="#D6E9FF"]; db [shape=cylinder,label="MySQL
+H2 demo"]; ext [label="SMTP • Cloudinary
+VNPAY • Ollama
+WebSocket sau commit",fillcolor="#E7F3E7",color="#34775C"]; browser->web->svc->repo->db; svc->ext; }

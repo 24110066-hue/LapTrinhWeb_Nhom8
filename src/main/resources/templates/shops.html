@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Hệ thống cửa hàng')}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}">
+</header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}">
+</div>
+<div class="eyebrow text-primary">OUR STORES</div>
+<h1 class="mb-4">Hệ thống cửa hàng</h1>
+<div class="row g-4">
+<div class="col-md-4" th:each="s:${shops}">
+<article class="panel h-100">
+<div class="store-symbol">PC/</div>
+<h2 class="h4 mt-3" th:text="${s.name}">
+</h2>
+<p th:text="${s.description}">
+</p>
+<a class="btn btn-outline-primary" th:href="@{/shops/{id}(id=${s.id})}">Khám phá shop →</a>
+</article>
+</div>
+</div>
+</main>
+<footer th:replace="~{fragments :: footer}">
+</footer>
+</body>
+</html>

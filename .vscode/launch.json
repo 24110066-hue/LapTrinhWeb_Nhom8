@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "PC Store - MySQL",
+      "type": "java",
+      "request": "launch",
+      "mainClass": "vn.pcstore.PcStoreApplication",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": ["--spring.profiles.active=vscode-mysql"]
+    },
+    {
+      "name": "PC Store - H2 demo",
+      "type": "java",
+      "request": "launch",
+      "mainClass": "vn.pcstore.PcStoreApplication",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": ["--spring.profiles.active=demo"]
+    }
+  ]
+}

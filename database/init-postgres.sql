@@ -1,0 +1,3 @@
+CREATE USER pcstore WITH PASSWORD 'pcstore_dev';
+CREATE DATABASE pcstore OWNER pcstore ENCODING 'UTF8';
+

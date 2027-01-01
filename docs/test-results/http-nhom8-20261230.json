@@ -1,0 +1,219 @@
+[
+  [
+    "Guest home",
+    "/",
+    200,
+    "Linh kiện PC | PC Store",
+    "Cấu hình mạnh. \n Trải nghiệm khác."
+  ],
+  [
+    "Search",
+    "/products?q=RTX",
+    200,
+    "Linh kiện PC | PC Store",
+    ""
+  ],
+  [
+    "Product detail",
+    "/products/1",
+    200,
+    "Chi tiết sản phẩm | PC Store",
+    "PC AMD Ryzen 5 / RTX 4060"
+  ],
+  [
+    "Shops",
+    "/shops",
+    200,
+    "Hệ thống cửa hàng | PC Store",
+    "Hệ thống cửa hàng"
+  ],
+  [
+    "Register",
+    "/auth/register",
+    200,
+    "Đăng ký | PC Store",
+    "Tạo tài khoản"
+  ],
+  [
+    "Forgot",
+    "/auth/forgot",
+    200,
+    "Quên mật khẩu | PC Store",
+    "Quên mật khẩu"
+  ],
+  [
+    "user login form",
+    "/login",
+    200,
+    "Đăng nhập | PC Store",
+    "Đăng nhập PC Store"
+  ],
+  [
+    "User profile",
+    "/account",
+    200,
+    "Hồ sơ của tôi | PC Store",
+    "Tài khoản của tôi"
+  ],
+  [
+    "Saved",
+    "/account/saved",
+    200,
+    "Sản phẩm đã lưu | PC Store",
+    "Sản phẩm yêu thích"
+  ],
+  [
+    "Order history",
+    "/orders",
+    200,
+    "Đơn hàng | PC Store",
+    "Đơn mua của tôi"
+  ],
+  [
+    "Cart",
+    "/cart",
+    200,
+    "Giỏ hàng & thanh toán | PC Store",
+    "Giỏ hàng của bạn"
+  ],
+  [
+    "Buy now",
+    "/buy/1",
+    200,
+    "Giỏ hàng & thanh toán | PC Store",
+    "Mua ngay — xác nhận thanh toán"
+  ],
+  [
+    "COD checkout",
+    "/checkout/buy-now",
+    200,
+    "http://127.0.0.1:18080/orders",
+    "Đơn mua của tôi"
+  ],
+  [
+    "vendor login form",
+    "/login",
+    200,
+    "Đăng nhập | PC Store",
+    "Đăng nhập PC Store"
+  ],
+  [
+    "vendor",
+    "/work",
+    200,
+    "Không gian làm việc | PC Store",
+    "Tổng quan hoạt động"
+  ],
+  [
+    "vendor",
+    "/seller/products",
+    200,
+    "Quản lý sản phẩm | PC Store",
+    "Sản phẩm trong phạm vi quản lý"
+  ],
+  [
+    "vendor",
+    "/seller/shops",
+    200,
+    "Quản lý trang shop | PC Store",
+    "Trang chủ cửa hàng"
+  ],
+  [
+    "vendor",
+    "/seller/coupons",
+    200,
+    "Quản lý khuyến mãi | PC Store",
+    "Chương trình khuyến mãi"
+  ],
+  [
+    "vendor",
+    "/work/orders",
+    200,
+    "Đơn hàng | PC Store",
+    "Đơn khách mua tại shop"
+  ],
+  [
+    "manager login form",
+    "/login",
+    200,
+    "Đăng nhập | PC Store",
+    "Đăng nhập PC Store"
+  ],
+  [
+    "manager",
+    "/work",
+    200,
+    "Không gian làm việc | PC Store",
+    "Tổng quan hoạt động"
+  ],
+  [
+    "manager",
+    "/manage/users",
+    200,
+    "Quản lý người dùng | PC Store",
+    "Tìm kiếm & quản lý người dùng"
+  ],
+  [
+    "manager",
+    "/manage/settings",
+    200,
+    "Cấu hình hệ thống | PC Store",
+    "Cấu hình hệ thống"
+  ],
+  [
+    "admin login form",
+    "/login",
+    200,
+    "Đăng nhập | PC Store",
+    "Đăng nhập PC Store"
+  ],
+  [
+    "admin",
+    "/work",
+    200,
+    "Không gian làm việc | PC Store",
+    "Tổng quan hoạt động"
+  ],
+  [
+    "admin",
+    "/manage/users",
+    200,
+    "Quản lý người dùng | PC Store",
+    "Tìm kiếm & quản lý người dùng"
+  ],
+  [
+    "admin",
+    "/manage/settings",
+    200,
+    "Cấu hình hệ thống | PC Store",
+    "Cấu hình hệ thống"
+  ],
+  [
+    "admin",
+    "/work/orders",
+    200,
+    "Đơn hàng | PC Store",
+    "Quản lý đơn khách mua"
+  ],
+  [
+    "shipper login form",
+    "/login",
+    200,
+    "Đăng nhập | PC Store",
+    "Đăng nhập PC Store"
+  ],
+  [
+    "shipper",
+    "/work",
+    200,
+    "Không gian làm việc | PC Store",
+    "Tổng quan hoạt động"
+  ],
+  [
+    "shipper",
+    "/work/orders",
+    200,
+    "Đơn hàng | PC Store",
+    "Đơn được phân công giao"
+  ]
+]

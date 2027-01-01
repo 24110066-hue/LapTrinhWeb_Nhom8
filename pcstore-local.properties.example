@@ -1,0 +1,23 @@
+# Copy to pcstore-local.properties and configure locally (do not commit secrets).
+BASE_URL=http://pcstore.vn:8080
+DB_URL=jdbc:mysql://127.0.0.1:3306/pcstore_vscode?sslMode=DISABLED&allowPublicKeyRetrieval=true&connectionTimeZone=UTC
+DB_USERNAME=pcstore_vscode
+DB_PASSWORD=your_database_password
+MAIL_MODE=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_AUTH=true
+MAIL_TLS=true
+MAIL_USERNAME=your_gmail@gmail.com
+MAIL_PASSWORD=your_app_password
+MAIL_FROM=your_gmail@gmail.com
+# CLOUDINARY_CLOUD_NAME=
+# CLOUDINARY_API_KEY=
+# CLOUDINARY_API_SECRET=
+# VNPAY_TMN_CODE=
+# VNPAY_HASH_SECRET=
+# JWT_SECRET=
+
+# Optional local AI: install Ollama and run ollama pull qwen2.5:3b
+CHATBOT_MODE=auto
+CHATBOT_MODEL=qwen2.5:3b

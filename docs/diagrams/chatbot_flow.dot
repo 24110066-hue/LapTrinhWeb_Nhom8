@@ -1,0 +1,11 @@
+digraph G { graph [rankdir=LR, bgcolor="white", pad="0.12", nodesep="0.28", ranksep="0.4", dpi=180]; node [shape=box, style="rounded,filled", fillcolor="#EAF2FF", color="#3863A4", fontname="DejaVu Sans", fontsize=11, margin="0.15,0.11"]; edge [color="#526783",fontname="DejaVu Sans",fontsize=9,arrowsize=.7]; start [label="Guest / User
+POST câu hỏi
+CSRF / rate limit"]; type [shape=diamond,label="Phân
+loại"]; faq [label="FAQ
+Hướng dẫn"]; db [label="Catalog
+DB mới mỗi câu
+Lọc + top 5"]; ai [label="Ollama
+Kiến thức chung
+Lỗi → offline"]; end [label="Phản hồi UI
+mode + answer
+Giá/tồn từ DB"]; start->type; type->faq [label="FAQ"]; type->db [label="Sản phẩm"]; type->ai [label="Kiến thức"]; faq->end; db->end; ai->end; }

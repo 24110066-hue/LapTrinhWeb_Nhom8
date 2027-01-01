@@ -1,0 +1,22 @@
+# Local development against the schema and account created by 01-vscode-mysql.sql.
+spring:
+  config:
+    import: optional:file:./pcstore-local.properties
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    properties:
+      mail.smtp.auth: ${MAIL_AUTH:true}
+      mail.smtp.starttls.enable: ${MAIL_TLS:true}
+      mail.smtp.starttls.required: ${MAIL_TLS:true}
+  datasource:
+    url: "${DB_URL:jdbc:mysql://127.0.0.1:3306/pcstore_vscode?sslMode=DISABLED&allowPublicKeyRetrieval=true&connectionTimeZone=UTC}"
+    username: ${DB_USERNAME:pcstore_vscode}
+    password: ${DB_PASSWORD:PCStoreLocal@2026}
+server:
+  address: 127.0.0.1
+app:
+  demo: true
+  seed: true
+  mail-mode: ${MAIL_MODE:smtp}
+  jwt-secret: "${JWT_SECRET:${random.uuid}${random.uuid}}"

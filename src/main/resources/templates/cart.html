@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Giỏ hàng & thanh toán')}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}">
+</header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}">
+</div>
+<span class="eyebrow text-primary">YOUR NEXT BUILD</span>
+<h1 class="mb-4" th:text="${buyNow == true ? 'Mua ngay — xác nhận thanh toán' : 'Giỏ hàng của bạn'}">Giỏ hàng của bạn</h1>
+<p th:if="${buyNow == true}" class="alert alert-info">Bạn đang mua riêng sản phẩm đã chọn. Các sản phẩm khác trong giỏ hàng được giữ nguyên.</p>
+<div th:if="${#lists.isEmpty(lines)}" class="panel empty">
+<h2 class="h4">Giỏ hàng đang trống</h2>
+<a class="btn btn-primary mt-3" th:href="@{/products}">Khám phá sản phẩm</a>
+</div>
+<div th:unless="${#lists.isEmpty(lines)}" class="row g-4">
+<div class="col-lg-7">
+<section class="panel">
+<div class="d-flex gap-3 border-bottom pb-3 mb-3" th:each="line:${lines}">
+<img class="small-image" th:src="${line.product.image}" th:alt="${line.product.name}">
+<div class="flex-grow-1">
+<a class="fw-bold" th:href="@{/products/{id}(id=${line.product.id})}" th:text="${line.product.name}">
+</a>
+<div class="small text-secondary" th:text="${line.product.shop.name}">
+</div>
+<strong class="text-primary" th:text="${@fmt.money(line.total)}">
+</strong>
+<p th:if="${buyNow == true}" class="small mt-2" th:text="'Số lượng: ' + ${line.quantity}"></p>
+<form th:unless="${buyNow == true}" class="d-flex gap-2 mt-2" th:action="@{/cart/{id}(id=${line.id})}" method="post">
+<label class="visually-hidden" th:for="'qty'+${line.id}">Số lượng</label>
+<input th:id="'qty'+${line.id}" class="form-control form-control-sm quantity" name="quantity" type="number" min="0" max="99" th:value="${line.quantity}">
+<button class="btn btn-sm btn-outline-primary">Cập nhật</button>
+<button class="btn btn-sm btn-outline-danger" name="quantity" value="0" type="button" data-remove-line>Xóa</button>
+</form>
+<span th:unless="${buyNow == true}" class="small text-secondary">Nhập 0 để xóa khỏi giỏ.</span>
+</div>
+</div>
+<div class="d-flex justify-content-between">
+<span>Tạm tính sản phẩm</span>
+<strong th:text="${@fmt.money(subtotal)}">
+</strong>
+</div>
+<p class="small text-secondary mt-2 mb-0">Phí vận chuyển áp dụng cho mỗi shop. Mã của shop chỉ áp dụng cho đơn thuộc shop đó.</p>
+</section>
+<section class="panel mt-4">
+<h2 class="h5">Mã giảm giá đang có</h2>
+<label class="voucher-choice"><input class="form-check-input" type="radio" name="coupon" value="" form="checkout-form" checked> Không dùng mã giảm giá</label>
+<label class="voucher-choice" th:each="c:${coupons}">
+<input class="form-check-input" type="radio" name="coupon" th:value="${c.code}" form="checkout-form">
+<span><strong class="text-primary" th:text="${c.code}"></strong> · <span th:text="${c.kind=='SHIPPING'?'Giảm phí giao hàng':'Giảm '+c.percent+'%'}"></span><br>
+<span class="small text-secondary" th:text="${c.shop==null?'Toàn hệ thống':c.shop.name}"></span><br>
+<span class="small">Đơn từ <span th:text="${@fmt.money(c.minOrder)}"></span> · Giảm tối đa <span th:text="${@fmt.money(c.maxDiscount)}"></span></span></span>
+</label><p class="small text-secondary mt-2">Tick chọn tối đa một mã. Mã phải đúng shop, đủ đơn tối thiểu, còn hạn và còn lượt; hệ thống kiểm tra lại khi đặt hàng.</p>
+</section>
+</div>
+<div class="col-lg-5">
+<section class="panel">
+<h2 class="h4">Thông tin thanh toán</h2>
+<p class="alert alert-warning small" th:if="${#lists.isEmpty(addresses)}">Bạn cần <a th:href="@{/account}">thêm địa chỉ nhận hàng</a> trước khi đặt hàng.</p>
+<form id="checkout-form" th:action="${buyNow == true} ? @{/checkout/buy-now} : @{/checkout}" method="post">
+<input th:if="${buyNow == true}" type="hidden" name="productId" th:value="${buyProductId}">
+<input th:if="${buyNow == true}" type="hidden" name="quantity" th:value="${buyQuantity}">
+<input type="hidden" name="checkoutKey" th:value="${checkoutKey}">
+<label class="form-label" for="address">Địa chỉ nhận hàng</label>
+<select class="form-select mb-3" id="address" name="addressId" required>
+<option th:each="a:${addresses}" th:value="${a.id}" th:text="${a.full}">
+</option>
+</select>
+<a th:href="@{/account}" class="small">Quản lý địa chỉ →</a>
+<label class="form-label d-block mt-3" for="carrier">Nhà vận chuyển (phí / shop)</label>
+<select class="form-select mb-3" name="carrierId" id="carrier" required>
+<option th:each="c:${carriers}" th:value="${c.id}" th:text="${c.name}+' — '+${@fmt.money(c.fee)}">
+</option>
+</select>
+<p class="small">Mã giảm giá: tick chọn trong danh sách mã bên cạnh. Chỉ áp dụng một mã mỗi lần đặt.</p>
+<label class="form-label" for="payment">Phương thức thanh toán</label>
+<select class="form-select mb-3" id="payment" name="paymentMethod">
+<option value="COD">COD — thanh toán khi nhận hàng</option>
+<option value="VNPAY" th:disabled="${!vnpayEnabled}">VNPAY — thanh toán online (Sandbox)</option>
+</select>
+<p class="small text-secondary">COD: thanh toán khi nhận hàng. VNPAY: chuyển đến cổng thanh toán Sandbox để thử nghiệm, không thu tiền thật. Nếu giỏ có nhiều shop, mỗi shop tạo một đơn và thanh toán riêng.</p>
+<p th:if="${!vnpayEnabled}" class="small text-secondary">VNPAY chưa sẵn sàng. Hiện bạn có thể đặt hàng bằng COD.</p>
+<button class="btn btn-primary btn-lg w-100" th:disabled="${#lists.isEmpty(addresses) or #lists.isEmpty(carriers)}">Đặt hàng</button>
+</form>
+</section>
+</div>
+</div>
+</main>
+<footer th:replace="~{fragments :: footer}">
+</footer>
+</body>
+</html>

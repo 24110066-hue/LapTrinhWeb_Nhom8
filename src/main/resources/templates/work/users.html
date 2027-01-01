@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Quản lý người dùng')}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}">
+</header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}">
+</div>
+<nav th:replace="~{fragments :: worknav}">
+</nav>
+<h1 class="h2">Tìm kiếm &amp; quản lý người dùng</h1>
+<p class="text-secondary">Manager chỉ quản lý tài khoản User từng đặt hàng tại shop được giao. Chỉ Admin đổi vai trò.</p>
+<form th:action="@{/manage/users}" method="get" class="d-flex gap-2 my-3">
+<label class="visually-hidden" for="q">Tìm tên hoặc Email</label>
+<input class="form-control" name="q" id="q" th:value="${q}" placeholder="Tên hoặc Email">
+<button class="btn btn-primary">Tìm kiếm</button>
+</form>
+<div class="panel">
+<div class="table-responsive">
+<table class="table">
+<thead>
+<tr>
+<th>Tài khoản</th>
+<th>Kích hoạt</th>
+<th>Vai trò / khóa tài khoản</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="u:${users}">
+<td>
+<strong th:text="${u.name}">
+</strong>
+<br>
+<span th:text="${u.email}">
+</span>
+</td>
+<td th:text="${u.enabled?'Đã kích hoạt':'Chờ OTP'}">
+</td>
+<td>
+<form class="d-flex gap-2 align-items-center" th:action="@{/manage/users/{id}(id=${u.id})}" method="post">
+<select class="form-select form-select-sm" name="role" aria-label="Vai trò" th:disabled="${currentUser.role.name()!='ADMIN'}">
+<option th:each="r:${roles}" th:value="${r.name()}" th:text="${r.name()}" th:selected="${u.role==r}">
+</option>
+</select>
+<input th:if="${currentUser.role.name()!='ADMIN'}" type="hidden" name="role" th:value="${u.role}">
+<label class="text-nowrap">
+<input name="locked" value="true" type="checkbox" th:checked="${u.locked}"> Khóa</label>
+<button class="btn btn-sm btn-outline-primary" th:disabled="${u.id==currentUser.id}">Lưu</button>
+</form>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+<footer th:replace="~{fragments :: footer}">
+</footer>
+</body>
+</html>

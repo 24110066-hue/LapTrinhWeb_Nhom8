@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Đăng nhập')}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}">
+</header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}">
+</div>
+<div class="auth-panel panel">
+<span class="eyebrow text-primary">WELCOME BACK</span>
+<h1 class="h3">Đăng nhập PC Store</h1>
+<p class="text-secondary">Tiếp tục cấu hình và đơn hàng của bạn.</p>
+<div class="alert alert-danger" th:if="${param.error}">Email hoặc mật khẩu không đúng; tài khoản chưa kích hoạt hoặc đã bị khóa.</div>
+<div class="alert alert-info" th:if="${param.logout}">Bạn đã đăng xuất.</div>
+<form th:action="@{/login}" method="post">
+<label class="form-label" for="email">Email</label>
+<input class="form-control mb-3" type="email" id="email" name="email" required autocomplete="username" maxlength="180">
+<label class="form-label" for="password">Mật khẩu</label>
+<input class="form-control mb-3" type="password" id="password" name="password" required maxlength="64" autocomplete="current-password">
+<button class="btn btn-primary w-100">Đăng nhập</button>
+</form>
+<div class="d-flex justify-content-between mt-3 small">
+<a th:href="@{/auth/register}">Tạo tài khoản</a>
+<a th:href="@{/auth/forgot}">Quên mật khẩu?</a>
+</div>
+<a class="small d-block mt-3" th:href="@{/auth/otp}">Kích hoạt tài khoản / gửi lại OTP</a>
+</div>
+</main>
+<footer th:replace="~{fragments :: footer}">
+</footer>
+</body>
+</html>

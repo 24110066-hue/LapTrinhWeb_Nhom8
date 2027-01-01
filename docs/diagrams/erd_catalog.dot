@@ -1,0 +1,8 @@
+digraph G {
+rankdir=TB; graph[nodesep=0.3,ranksep=0.4];node[shape=box,fontname="DejaVu Sans",fontsize=12];edge[fontname="DejaVu Sans",fontsize=10];
+U[label="UserAccount\nid PK, email UNIQUE, role\npassword, enabled, locked, tokenVersion"];
+S[label="Shop\nid PK, owner_id UNIQUE FK\nmanager_id FK, name, address, phone\nactive, commission"];
+C[label="Category\nid PK\nname, active"];
+P[label="Product (listing at one shop)\nid PK, shop_id FK, category_id FK\nsku, name, brand, price, stock, sold\nimage, rating, discountPercent\nUNIQUE(shop_id, sku)"];
+U->S[label="owner 1:0..1 / manager 1:N"];S->P[label="1:N"];C->P[label="1:N"];
+}

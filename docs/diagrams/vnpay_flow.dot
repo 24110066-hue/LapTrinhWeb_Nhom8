@@ -1,0 +1,7 @@
+digraph G { graph [rankdir=LR, bgcolor="white", pad="0.12", nodesep="0.28", ranksep="0.4", dpi=180]; node [shape=box, style="rounded,filled", fillcolor="#EAF2FF", color="#3863A4", fontname="DejaVu Sans", fontsize=11, margin="0.15,0.11"]; edge [color="#526783",fontname="DejaVu Sans",fontsize=9,arrowsize=.7]; pay [label="User / đơn NEW
+Kiểm quyền + total ×100
+Ký HMAC-SHA512"]; vn [label="VNPAY
+Sandbox"]; ret [label="Return URL
+Hiển thị kết quả"]; ipn [label="IPN URL HTTPS
+Kiểm chữ ký/ref/tiền"]; done [label="DB: PAID / FAILED
+OrderEvent + WebSocket"]; reject [label="Từ chối / đã xác nhận"]; pay->vn; vn->ret [label="Browser"]; vn->ipn [label="Server"]; ipn->done [label="Hợp lệ"]; ipn->reject [label="Sai / lặp"]; }

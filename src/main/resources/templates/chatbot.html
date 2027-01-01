@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Trợ lý PCStore')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container py-4 pc-chat-page">
+  <div class="panel p-4">
+    <h1 class="h3 mb-2">Trợ lý tư vấn PCStore</h1>
+    <p class="text-secondary mb-3">Tra cứu tất cả danh mục còn hàng theo tên, hãng, mã và ngân sách; hỏi AI về kiến thức chung.</p>
+    <form method="post" th:action="@{/chatbot/ask}" class="mb-3">
+      <input type="hidden" name="previousMessage" th:value="${previousMessage}">
+      <label class="form-label fw-semibold" for="page-chat-input">Câu hỏi của bạn</label>
+      <div class="d-flex gap-2 flex-wrap">
+        <input class="form-control flex-grow-1 w-auto" id="page-chat-input" name="message" maxlength="500" required
+            autocomplete="off" placeholder="Ví dụ: VGA dưới 8 triệu">
+        <button class="btn btn-primary" type="submit">Gửi câu hỏi</button>
+      </div>
+      <div class="form-text">Thử: Chuột Razer, màn hình dưới 3 triệu, tai nghe, thanh toán COD.</div>
+    </form>
+    <div class="alert alert-warning" role="alert" th:if="${chatError != null}" th:text="${chatError}"></div>
+    <section th:if="${chatReply != null}" aria-live="polite" class="rounded-3 p-3 bg-light border">
+      <div class="small fw-semibold text-secondary">Câu hỏi</div>
+      <p class="mb-3 text-break" th:text="${question}"></p>
+      <div class="badge bg-primary mb-2"
+          th:text="${chatReply.mode() == 'ai' ? 'AI · Ollama' : (chatReply.mode() == 'catalog' ? 'Tra cứu trực tiếp · Database' : (chatReply.mode() == 'faq' ? 'Hướng dẫn PCStore' : 'Tư vấn tự động · Không dùng AI'))}"></div>
+      <div class="pc-chat-answer mb-3" th:text="${chatReply.answer()}"></div>
+      <div class="row g-2" th:if="${!chatReply.products().isEmpty()}">
+        <div class="col-md-6" th:each="product : ${chatReply.products()}">
+          <a class="pc-chat-result d-block h-100 text-reset text-decoration-none"
+             th:href="@{/products/{id}(id=${product.id()})}">
+            <strong class="d-block" th:text="${product.name()}"></strong>
+            <span class="small text-secondary d-block" th:text="${product.shop() + ' · Còn ' + product.stock()}"></span>
+            <span class="fw-bold text-primary" th:text="${@fmt.money(product.price())}"></span>
+          </a>
+        </div>
+      </div>
+    </section>
+    <p class="small text-secondary mt-3 mb-0">Không gửi mật khẩu, OTP hay thông tin cá nhân. Giá, tồn kho và thông số trên trang chi tiết là nguồn xác nhận chính.</p>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

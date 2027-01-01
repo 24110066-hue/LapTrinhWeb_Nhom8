@@ -1,0 +1,9 @@
+digraph G {
+rankdir=TB;graph[nodesep=0.2,ranksep=0.35];node[shape=box,fontname="DejaVu Sans",fontsize=12];edge[fontname="DejaVu Sans",fontsize=10];
+U[label="UserAccount\nid PK"];
+O[label="OtpToken\nowner_id FK, purpose\ncodeHash, expiresAt, attempts, consumed\nUNIQUE(owner_id, purpose)"];
+A[label="Address\nowner_id FK\nrecipient, phone, street, city\nprimaryAddress"];
+P[label="Product\nid PK"];
+L[label="CartLine / Favorite / Viewed / Review\n4 separate tables, each with id PK\nowner_id FK, product_id FK\nUNIQUE(owner_id, product_id)\nquantity / viewedAt / stars, content, media"];
+U->O[label="1:N"];U->A[label="1:N"];U->L[label="1:N"];P->L[label="1:N"];O->A[style=invis];A->L[style=invis];{rank=same;A;P;}
+}

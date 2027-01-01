@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Xác nhận OTP')}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}">
+</header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}">
+</div>
+<div class="auth-panel panel">
+<h1 class="h3">Xác nhận OTP</h1>
+<p class="text-secondary">Mã gồm 6 chữ số, có hiệu lực 10 phút và tối đa 5 lần thử.</p>
+<form th:action="@{/auth/verify}" method="post">
+<label class="form-label" for="email">Email</label>
+<input class="form-control mb-3" id="email" name="email" type="email" required th:value="${param.email!=null?param.email[0]:''}">
+<label class="form-label" for="purpose">Mục đích</label>
+<select class="form-select mb-3" id="purpose" name="purpose">
+<option value="ACTIVATE">Kích hoạt tài khoản</option>
+<option value="RESET" th:selected="${param.purpose!=null and param.purpose[0]=='RESET'}">Đặt lại mật khẩu</option>
+</select>
+<label class="form-label" for="code">Mã OTP</label>
+<input class="form-control mb-3" id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code">
+<label class="form-label" for="password">Mật khẩu mới (chỉ khi đặt lại mật khẩu)</label>
+<input class="form-control mb-3" type="password" id="password" name="password" minlength="8" maxlength="64" autocomplete="new-password">
+<button class="btn btn-primary w-100">Xác nhận</button>
+</form>
+<hr>
+<form th:action="@{/auth/request}" method="post">
+<label class="form-label" for="resend-email">Email nhận lại mã</label>
+<input class="form-control mb-2" name="email" id="resend-email" type="email" required th:value="${param.email!=null?param.email[0]:''}">
+<label class="visually-hidden" for="resend-purpose">Mục đích</label>
+<select class="form-select mb-2" name="purpose" id="resend-purpose">
+<option value="ACTIVATE">Kích hoạt</option>
+<option value="RESET" th:selected="${param.purpose!=null and param.purpose[0]=='RESET'}">Quên mật khẩu</option>
+</select>
+<button class="btn btn-outline-dark w-100">Gửi lại OTP (cách nhau 60 giây)</button>
+</form>
+<p class="small text-secondary mt-3">Kiểm tra hộp thư đến và thư rác. Bạn có thể gửi lại mã sau 60 giây.</p>
+</div>
+</main>
+<footer th:replace="~{fragments :: footer}">
+</footer>
+</body>
+</html>

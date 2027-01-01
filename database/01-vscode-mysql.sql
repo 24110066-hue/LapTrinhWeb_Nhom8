@@ -1,0 +1,12 @@
+CREATE DATABASE IF NOT EXISTS pcstore_vscode
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+
+CREATE USER IF NOT EXISTS 'pcstore_vscode'@'localhost'
+  IDENTIFIED BY 'PCStoreLocal@2026';
+
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES
+  ON pcstore_vscode.* TO 'pcstore_vscode'@'localhost';
+
+SELECT SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA
+WHERE SCHEMA_NAME = 'pcstore_vscode';
+

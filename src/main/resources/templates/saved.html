@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Sản phẩm đã lưu')}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}">
+</header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}">
+</div>
+<h1 class="mb-4" th:text="${kind=='viewed'?'Sản phẩm đã xem':'Sản phẩm yêu thích'}">
+</h1>
+<div class="d-flex gap-2 mb-4">
+<a class="btn btn-outline-primary" th:href="@{/account/saved(kind='favorites')}">Yêu thích</a>
+<a class="btn btn-outline-primary" th:href="@{/account/saved(kind='viewed')}">20 sản phẩm xem gần đây</a>
+</div>
+<div class="row row-cols-2 row-cols-lg-4 g-4">
+<div class="col" th:each="p:${products}">
+<article th:replace="~{fragments :: card(${p})}">
+</article>
+</div>
+</div>
+<div class="panel empty" th:if="${#lists.isEmpty(products)}">Bạn chưa có sản phẩm trong danh sách này.</div>
+</main>
+<footer th:replace="~{fragments :: footer}">
+</footer>
+</body>
+</html>

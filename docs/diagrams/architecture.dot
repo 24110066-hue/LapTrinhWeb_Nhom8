@@ -1,0 +1,3 @@
+digraph G {rankdir=TB;node[shape=box,fontname="DejaVu Sans",fontsize=12];UI[label="Browser / Thymeleaf + Bootstrap"];C[label="Controller (web)
+Request / Authentication / Model"];S[label="Service
+Validation / ownership / transactions"];R[label="Repository (JPA)"];DB[label="MySQL"];EXT[label="SMTP / Cloudinary / VNPAY"];WS[label="WebSocket after commit"];UI->C->S->R->DB;S->EXT;S->WS;WS->UI;}

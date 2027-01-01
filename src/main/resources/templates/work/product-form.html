@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Biên tập sản phẩm')}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}">
+</header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}">
+</div>
+<nav th:replace="~{fragments :: worknav}">
+</nav>
+<h1 class="h2 mb-4" th:text="${product.id==null?'Thêm sản phẩm':'Chỉnh sửa sản phẩm'}">
+</h1>
+<section class="panel mb-4" th:if="${#lists.isEmpty(scopeShops)}">
+<h2 class="h5">Chưa có cửa hàng để thêm sản phẩm</h2>
+<th:block sec:authorize="hasRole('VENDOR')">
+<p>Tài khoản Vendor của bạn chưa có shop. Hãy đăng ký cửa hàng trước, sau đó quay lại thêm sản phẩm.</p>
+<a class="btn btn-primary" th:href="@{/account/shop}">Đăng ký mở shop</a>
+</th:block>
+<p sec:authorize="hasRole('MANAGER')">Bạn chưa được phân công quản lý cửa hàng. Hãy nhờ Admin gán cửa hàng cho tài khoản này.</p>
+<a sec:authorize="hasRole('ADMIN')" class="btn btn-outline-primary" th:href="@{/manage/settings}">Quản lý cửa hàng</a>
+</section>
+<p th:each="s:${scopeShops}" th:if="${!s.active}" class="alert alert-warning" th:text="${s.name}+' đang chờ duyệt hoặc tạm ngưng. Bạn vẫn có thể lưu sản phẩm, nhưng sản phẩm chỉ hiển thị khi shop được Admin duyệt hoạt động.'"></p>
+<form th:unless="${#lists.isEmpty(scopeShops)}" class="panel row g-3" th:action="@{/seller/products}" method="post" enctype="multipart/form-data">
+<input type="hidden" name="id" th:value="${product.id}">
+<div class="col-md-6">
+<label class="form-label" for="shopId">Cửa hàng</label>
+<select class="form-select" name="shopId" id="shopId" required>
+<option th:each="s:${scopeShops}" th:value="${s.id}" th:text="${s.name+(s.active?'':' — chờ duyệt / tạm ngưng')}" th:selected="${product.shop!=null and product.shop.id==s.id}">
+</option>
+</select>
+</div>
+<div class="col-md-6">
+<label class="form-label" for="categoryId">Danh mục</label>
+<select class="form-select" name="categoryId" id="categoryId" required>
+<option th:each="c:${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${product.category!=null and product.category.id==c.id}">
+</option>
+</select>
+</div>
+<div class="col-12">
+<label class="form-label" for="sku">SKU dùng chung giữa các chi nhánh</label>
+<input class="form-control" name="sku" id="sku" th:value="${product.sku}" pattern="[A-Za-z0-9][A-Za-z0-9_-]{2,39}" maxlength="40" placeholder="VD: RAM-KF-16G-6000">
+<p class="form-text">Cùng một model tại nhiều chi nhánh dùng cùng SKU. Mỗi chi nhánh có giá và tồn kho riêng. Để trống khi tạo mới để tự sinh mã.</p>
+</div>
+<div class="col-md-8">
+<label class="form-label" for="name">Tên sản phẩm</label>
+<input class="form-control" name="name" id="name" th:value="${product.name}" required minlength="3" maxlength="180">
+</div>
+<div class="col-md-4">
+<label class="form-label" for="brand">Thương hiệu</label>
+<input class="form-control" name="brand" id="brand" th:value="${product.brand}" required maxlength="100">
+</div>
+<div class="col-md-4">
+<label class="form-label" for="price">Giá niêm yết (VND)</label>
+<input class="form-control" type="number" name="price" id="price" min="1" max="1000000000" step="1" th:value="${product.price}" required>
+</div>
+<div class="col-md-4">
+<label class="form-label" for="stock">Tồn kho</label>
+<input class="form-control" type="number" name="stock" id="stock" min="0" max="1000000" th:value="${product.stock}" required>
+</div>
+<div class="col-md-4">
+<label class="form-label" for="discountPercent">Giảm giá sản phẩm (%)</label>
+<input class="form-control" type="number" name="discountPercent" id="discountPercent" min="0" max="80" th:value="${product.discountPercent}" required>
+</div>
+<div class="col-md-6">
+<label class="form-label" for="description">Mô tả (10–6000 ký tự)</label>
+<textarea class="form-control" name="description" id="description" rows="7" minlength="10" maxlength="6000" required th:text="${product.description}">
+</textarea>
+</div>
+<div class="col-md-6">
+<label class="form-label" for="specs">Thông số kỹ thuật</label>
+<textarea class="form-control" name="specs" id="specs" rows="7" minlength="2" maxlength="3000" required th:text="${product.specs}">
+</textarea>
+</div>
+<div class="col-12">
+<label class="form-label" for="image">Ảnh sản phẩm (JPG, PNG, GIF, WebP; tối đa 10MB)</label>
+<input class="form-control" type="file" name="image" id="image" accept="image/jpeg,image/png,image/gif,image/webp">
+<p class="form-text">Để trống để giữ ảnh hiện tại. Ảnh tải lên Cloudinary khi đã cấu hình.</p>
+</div>
+<div class="col-12">
+<label>
+<input type="checkbox" name="active" value="true" th:checked="${product.active}"> Hiển thị sản phẩm khi shop và danh mục đang hoạt động</label>
+</div>
+<div class="col-12">
+<button class="btn btn-primary">Lưu sản phẩm</button> <a class="btn btn-light" th:href="@{/seller/products}">Quay lại</a>
+</div>
+</form>
+</main>
+<footer th:replace="~{fragments :: footer}">
+</footer>
+</body>
+</html>

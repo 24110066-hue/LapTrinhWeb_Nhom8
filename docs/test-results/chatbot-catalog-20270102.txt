@@ -1,0 +1,40 @@
+PASS Vietnamese million budget
+PASS decimal million
+PASS compact million
+PASS grouped VND
+PASS thousand budget
+PASS compact GPU model
+PASS exact Ti match
+PASS no false Ti match
+PASS no fake product
+PASS PC intent
+PASS board model
+PASS follow-up intent
+PASS clarify generic intent
+PASS 13/13 parser checks
+PASS exact Razer DeathAdder (new category)
+PASS accent-free product lookup
+PASS unlisted brand/model text
+PASS dotted VND budget
+PASS strict budget
+PASS monitor sale price
+PASS reported monitor typo
+PASS headset
+PASS gaming chair
+PASS arbitrary category from DB
+PASS new alphanumeric model
+PASS display product code
+PASS SKU
+PASS GPU alias and discounted budget
+PASS no false Ti variant
+PASS no unrelated result
+PASS exclude out-of-stock
+PASS know exact match is out of stock
+PASS follow-up retains brand and category
+PASS greeting doesn't inherit query
+PASS price follow-up
+PASS match before limiting 100 popular items
+PASS new vendor item without code changes
+PASS fresh price/stock snapshot
+PASS removed product not recommended
+PASS 25/25 catalog checks

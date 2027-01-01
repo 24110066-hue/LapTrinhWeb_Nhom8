@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Hồ sơ của tôi')}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}">
+</header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}">
+</div>
+<h1 class="mb-4">Tài khoản của tôi</h1>
+<div class="row g-4">
+<div class="col-lg-4">
+<section class="panel">
+<span class="eyebrow text-primary" th:text="${currentUser.role}">
+</span>
+<h2 class="h4">Thông tin cá nhân</h2>
+<p class="text-secondary" th:text="${currentUser.email}">
+</p>
+<form th:action="@{/account/profile}" method="post">
+<label class="form-label" for="name">Họ tên</label>
+<input class="form-control mb-3" name="name" id="name" th:value="${currentUser.name}" required minlength="2" maxlength="100">
+<label class="form-label" for="phone">Số điện thoại</label>
+<input class="form-control mb-3" name="phone" id="phone" type="tel" pattern="[+]?[0-9]{9,15}" th:value="${currentUser.phone}" required>
+<button class="btn btn-primary">Lưu hồ sơ</button>
+</form>
+<hr>
+<a th:href="@{/auth/forgot}">Đổi mật khẩu qua Email OTP</a>
+<a sec:authorize="hasAnyRole('USER','VENDOR')" th:if="${ownedShop==null}" th:href="@{/account/shop}" class="btn btn-outline-dark d-block mt-3">Đăng ký mở shop →</a>
+<a th:if="${ownedShop!=null}" sec:authorize="hasRole('VENDOR')" th:href="@{/seller/shops}" class="btn btn-outline-dark d-block mt-3">Quản lý shop của tôi →</a>
+</section>
+</div>
+<div class="col-lg-8">
+<section class="panel">
+<h2 class="h4">Sổ địa chỉ nhận hàng</h2>
+<p class="text-secondary small">Mỗi tài khoản có thể lưu nhiều địa chỉ. Đơn hàng giữ bản chụp địa chỉ lúc đặt.</p>
+<div class="border rounded p-3 mb-3" th:each="a:${addresses}">
+<div class="d-flex justify-content-between mb-2">
+<strong th:text="${a.recipient}">
+</strong>
+<span th:if="${a.primaryAddress}" class="badge text-bg-primary">Mặc định</span>
+</div>
+<p class="small" th:text="${a.full}">
+</p>
+<details>
+<summary class="small text-primary">Chỉnh sửa địa chỉ</summary>
+<form class="row g-2 mt-1" th:action="@{/account/addresses}" method="post">
+<input type="hidden" name="id" th:value="${a.id}">
+<div class="col-md-6">
+<label class="form-label">Người nhận<input class="form-control" name="recipient" th:value="${a.recipient}" required maxlength="100">
+</label>
+</div>
+<div class="col-md-6">
+<label class="form-label">Điện thoại<input class="form-control" name="phone" th:value="${a.phone}" required pattern="[+]?[0-9]{9,15}">
+</label>
+</div>
+<div class="col-md-8">
+<label class="form-label w-100">Địa chỉ<input class="form-control" name="street" th:value="${a.street}" required maxlength="250">
+</label>
+</div>
+<div class="col-md-4">
+<label class="form-label">Tỉnh/thành<input class="form-control" name="city" th:value="${a.city}" required maxlength="100">
+</label>
+</div>
+<div class="col-12">
+<label>
+<input type="checkbox" name="primaryAddress" value="true" th:checked="${a.primaryAddress}"> Đặt làm mặc định</label>
+</div>
+<div class="col-12">
+<button class="btn btn-sm btn-primary">Lưu địa chỉ</button>
+</div>
+</form>
+</details>
+<form th:action="@{/account/addresses/{id}/delete(id=${a.id})}" method="post" data-confirm="Xóa địa chỉ này?" class="mt-2">
+<button class="btn btn-sm btn-outline-danger">Xóa</button>
+</form>
+</div>
+<h3 class="h5 mt-4">Thêm địa chỉ mới</h3>
+<form class="row g-3" th:action="@{/account/addresses}" method="post">
+<div class="col-md-6">
+<label class="form-label w-100">Người nhận<input class="form-control" name="recipient" required minlength="2" maxlength="100">
+</label>
+</div>
+<div class="col-md-6">
+<label class="form-label w-100">Điện thoại<input class="form-control" name="phone" type="tel" required pattern="[+]?[0-9]{9,15}">
+</label>
+</div>
+<div class="col-md-8">
+<label class="form-label w-100">Số nhà, đường, phường/xã<input class="form-control" name="street" required minlength="5" maxlength="250">
+</label>
+</div>
+<div class="col-md-4">
+<label class="form-label w-100">Tỉnh/thành phố<input class="form-control" name="city" required minlength="2" maxlength="100">
+</label>
+</div>
+<div class="col-12">
+<label>
+<input type="checkbox" name="primaryAddress" value="true"> Đặt làm mặc định</label>
+</div>
+<div class="col-12">
+<button class="btn btn-primary">Thêm địa chỉ</button>
+</div>
+</form>
+</section>
+</div>
+</div>
+</main>
+<footer th:replace="~{fragments :: footer}">
+</footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Đăng ký')}">
+</head>
+<body>
+<header th:replace="~{fragments :: header}">
+</header>
+<main class="container py-4">
+<div th:replace="~{fragments :: alerts}">
+</div>
+<div class="auth-panel panel">
+<span class="eyebrow text-primary">JOIN PC STORE</span>
+<h1 class="h3">Tạo tài khoản</h1>
+<p class="text-secondary">Xác minh Email bằng mã OTP trước khi đăng nhập.</p>
+<form th:action="@{/auth/register}" method="post">
+<label class="form-label" for="name">Họ tên</label>
+<input class="form-control mb-3" id="name" name="name" required minlength="2" maxlength="100">
+<label class="form-label" for="email">Email</label>
+<input class="form-control mb-3" id="email" name="email" type="email" required maxlength="180">
+<label class="form-label" for="password">Mật khẩu</label>
+<input class="form-control" id="password" name="password" type="password" minlength="8" maxlength="64" required autocomplete="new-password">
+<p class="form-text">8–64 ký tự, có chữ hoa, chữ thường và số; tối đa 72 byte.</p>
+<button class="btn btn-primary w-100">Đăng ký &amp; gửi OTP</button>
+</form>
+<a class="small d-block mt-3" th:href="@{/login}">Đã có tài khoản? Đăng nhập</a>
+</div>
+</main>
+<footer th:replace="~{fragments :: footer}">
+</footer>
+</body>
+</html>
