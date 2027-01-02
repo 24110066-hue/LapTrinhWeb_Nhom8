@@ -39,11 +39,17 @@ public class CatalogService {
           ps.add(cb.isTrue(root.get("shop").get("active")));
           ps.add(cb.isTrue(root.get("category").get("active")));
           if (q != null && !q.isBlank()) {
-            String pattern = "%" + q.strip().toLowerCase(Locale.ROOT) + "%";
-            ps.add(
-                cb.or(
-                    cb.like(cb.lower(root.get("name")), pattern),
-                    cb.like(cb.lower(root.get("brand")), pattern)));
+            String term = q.strip().toLowerCase(Locale.ROOT);
+            String pattern = "%" + term.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+            var matches = new ArrayList<Predicate>();
+            matches.add(cb.like(cb.lower(root.<String>get("name")), pattern, '!'));
+            matches.add(cb.like(cb.lower(root.<String>get("brand")), pattern, '!'));
+            matches.add(cb.like(cb.lower(root.<String>get("sku")), pattern, '!'));
+            // SPxxxxxx is the public display code derived from Product.id.
+            // Keep the existing text search for names, brands and SKUs.
+            Long displayId = publicDisplayId(term);
+            if (displayId != null) matches.add(cb.equal(root.get("id"), displayId));
+            ps.add(cb.or(matches.toArray(Predicate[]::new)));
           }
           if (category != null) ps.add(cb.equal(root.get("category").get("id"), category));
           if (shop != null) ps.add(cb.equal(root.get("shop").get("id"), shop));
@@ -85,6 +91,18 @@ public class CatalogService {
           first.size());
     }
     return products.findAll(spec, PageRequest.of(page, 12, order));
+  }
+
+  private Long publicDisplayId(String term) {
+    // An exact SP code may have leading zeroes; do not treat a bare number as an ID.
+    if (!term.matches("sp[0-9]+")) return null;
+    try {
+      long id = Long.parseLong(term.substring(2));
+      return id > 0 ? id : null;
+    } catch (NumberFormatException ignored) {
+      // Very long digit strings remain ordinary text searches.
+      return null;
+    }
   }
 
   public List<Product> stockedBranches(Product p) {
