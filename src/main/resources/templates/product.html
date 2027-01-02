@@ -43,6 +43,7 @@
 <div class="display-6 fw-bold text-primary" th:text="${@fmt.money(product.salePrice)}">
 </div>
 </div>
+<a class="btn btn-outline-primary mb-3" th:href="@{/compare(category=${product.category.id},ids=${product.id})}">So sánh với sản phẩm khác</a>
 <section class="branch-stock panel mb-4" aria-labelledby="branch-stock-title">
 <h2 id="branch-stock-title" class="h5">Chi nhánh còn hàng</h2>
 <p th:if="${#lists.isEmpty(stockedBranches)}" class="text-secondary mb-0">Hiện chưa có chi nhánh còn hàng cho sản phẩm này.</p>

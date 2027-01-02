@@ -1,0 +1,23 @@
+PCStore upgrade independent verification. Not a Maven/Spring integration run.
+openjdk version "21.0.13.1" 2026-11-17
+OpenJDK Runtime Environment (build 21.0.13.1+2-1-deb13u1-Debian)
+OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-deb13u1-Debian, mixed mode, sharing)
+warning: [options] system modules path not set in conjunction with -source 17
+1 warning
+PASS 7 components within exact budget
+PASS confirmed socket and DDR
+PASS out of stock excluded
+PASS low budget returns safe partial
+PASS both mismatch checks
+PASS unknown spec not assumed
+PASS category mapping
+PASS duplicate slot rejected
+PASS invalid budget rejected
+PASS PDF header
+Parsed Java files: 94; syntax errors: 0
+PASS both JavaScript syntax checks
+Maven wrapper was blocked: java.net.UnknownHostException: repo.maven.apache.org. Full Maven tests and live Spring rendering NOT run here.
+PASS static HTML parse: build-pc, compare, chatbot, work/dashboard, order-detail, fragments.
+PASS PDF container opened and rendered: receipt-demo.pdf, 3 A4 pages, Vietnamese diacritics visible.
+PASS comparison against source input: OTP, VNPAY, checkout, CartService, Product entity and SocketConfig byte-for-byte unchanged; all 24 uploads preserved.
+105 @Test annotations in current source (105 not executed here; 11 newly authored).

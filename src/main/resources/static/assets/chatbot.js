@@ -37,6 +37,7 @@
     const status = document.createElement('span');
     status.className = 'pc-chat-mode';
     status.textContent = data.mode === 'ai' ? 'AI · Ollama'
+      : data.mode === 'build' ? 'Build PC · Dữ liệu trực tiếp'
       : data.mode === 'catalog' ? 'Tra cứu trực tiếp · Database'
       : data.mode === 'faq' ? 'Hướng dẫn PCStore' : 'Tư vấn tự động · Không dùng AI';
     messages.append(status);
@@ -44,7 +45,7 @@
     if (Array.isArray(data.products) && data.products.length) {
       const list = document.createElement('div');
       list.className = 'pc-chat-products';
-      for (const product of data.products.slice(0, 5)) {
+      for (const product of data.products.slice(0, data.mode === 'build' ? 7 : 5)) {
         if (!Number.isSafeInteger(product.id) || product.id <= 0) continue;
         const card = document.createElement('a');
         card.className = 'pc-chat-product';
@@ -59,6 +60,19 @@
         list.append(card);
       }
       messages.append(list);
+    }
+    if (data.mode === 'build' && form.dataset.buildUrl) {
+      const link = document.createElement('a');
+      const url = new URL(form.dataset.buildUrl, window.location.origin);
+      if (Number.isSafeInteger(data.buildBudget) && data.buildBudget > 0) {
+        url.searchParams.set('budget', data.buildBudget);
+        url.searchParams.set('purpose', ['office','creator','gaming'].includes(data.buildPurpose) ? data.buildPurpose : 'gaming');
+        if (Array.isArray(data.products)) data.products.forEach(p => {if (Number.isSafeInteger(p.id) && p.id > 0) url.searchParams.append('ids', p.id);});
+      }
+      link.href = url.toString();
+      link.className = 'btn btn-sm btn-outline-primary mt-2 mb-2';
+      link.textContent = 'Mở cấu hình Build PC';
+      messages.append(link);
     }
     scroll();
   }

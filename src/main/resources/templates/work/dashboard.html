@@ -1,98 +1,144 @@
 <!doctype html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{fragments :: head('Không gian làm việc')}">
-</head>
+<head th:replace="~{fragments :: head('Tổng quan hoạt động')}"></head>
 <body>
-<header th:replace="~{fragments :: header}">
-</header>
-<main class="container py-4">
-<div th:replace="~{fragments :: alerts}">
+<header th:replace="~{fragments :: header}"></header>
+<main class="container py-4 pc-dashboard">
+<div th:replace="~{fragments :: alerts}"></div>
+<nav th:replace="~{fragments :: worknav}"></nav>
+<div class="dash-heading mb-4">
+  <div><span class="dash-role" th:text="${currentUser.role}"></span>
+    <h1 class="mt-2 mb-1">Tổng quan hoạt động</h1>
+    <p class="mb-0 text-secondary">Theo dõi đơn hàng, hiệu quả kinh doanh và tồn kho trong phạm vi của bạn.</p>
+  </div>
+  <a class="btn btn-outline-primary" th:href="@{/work/orders}">Xem đơn hàng →</a>
 </div>
-<nav th:replace="~{fragments :: worknav}">
-</nav>
-<span class="eyebrow text-primary" th:text="${currentUser.role}">
-</span>
-<h1 class="mb-2">Tổng quan hoạt động</h1>
-<p class="text-secondary mb-4">Thống kê trong phạm vi được phân công. Doanh thu chỉ tính đơn đang ở trạng thái đã giao.</p>
-<div class="row g-3 mb-4">
-<div class="col-6 col-lg-3">
-<div class="panel">
-<div class="small text-secondary">Tổng đơn hàng</div>
-<div class="stat-number" th:text="${orderCount}">
-</div>
-</div>
-</div>
-<div class="col-6 col-lg-3">
-<div class="panel">
-<div class="small text-secondary">Đã giao</div>
-<div class="stat-number" th:text="${deliveredCount}">
-</div>
-</div>
-</div>
-<div class="col-6 col-lg-3">
-<div class="panel">
-<div class="small text-secondary">Đơn mới</div>
-<div class="stat-number" th:text="${newCount}">
-</div>
-</div>
-</div>
-<div class="col-6 col-lg-3" sec:authorize="hasAnyRole('VENDOR','MANAGER','ADMIN')">
-<div class="panel">
-<div class="small text-secondary">Doanh thu shop sau chiết khấu</div>
-<div class="fw-bold text-primary mt-2" th:text="${@fmt.money(revenue)}">
-</div>
-</div>
-</div>
-</div>
-<section class="panel mb-4" th:if="${revenueReport != null}">
-<h2 class="h4">Doanh thu theo ngày giao hàng</h2>
-<p class="small text-secondary">Chỉ tính đơn hiện đã giao, theo ngày giao tại Việt Nam; không gồm phí vận chuyển. Đơn đã trả/hoàn không tính. Số liệu giới hạn trong các shop bạn được quản lý.</p>
-<form method="get" th:action="@{/work}" class="row g-3 align-items-end mb-3">
-<div class="col-sm-4"><label class="form-label w-100">Từ ngày<input class="form-control" type="date" name="from" th:value="${revenueReport.from}" required></label></div>
-<div class="col-sm-4"><label class="form-label w-100">Đến ngày<input class="form-control" type="date" name="to" th:value="${revenueReport.to}" required></label></div>
-<div class="col-sm-4"><button class="btn btn-primary">Lọc</button> <a class="btn btn-outline-primary" th:href="@{/work/revenue.csv(from=${revenueReport.from},to=${revenueReport.to})}">Xuất CSV</a></div>
-</form>
-<div class="table-responsive"><table class="table"><thead><tr><th>Ngày giao</th><th>Số đơn</th><th>Tiền hàng</th><th>Giảm giá</th><th>Chiết khấu</th><th>Doanh thu shop</th></tr></thead><tbody>
-<tr th:each="r:${revenueReport.rows}"><td th:text="${r.day}"></td><td th:text="${r.count}"></td><td th:text="${@fmt.money(r.goods)}"></td><td th:text="${@fmt.money(r.discount)}"></td><td th:text="${@fmt.money(r.fee)}"></td><td th:text="${@fmt.money(r.net)}"></td></tr>
-<tr th:if="${#lists.isEmpty(revenueReport.rows)}"><td colspan="6">Chưa có đơn đã giao trong khoảng này.</td></tr>
-</tbody></table></div>
-<p class="mb-0">Tổng doanh thu shop trong kỳ: <strong class="text-primary" th:text="${@fmt.money(revenueReport.net)}"></strong></p>
+<section class="mb-4" th:if="${revenueReport != null}" th:with="tot=${revenueReport.totals}">
+  <div class="dash-filter mb-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div><h2 class="h5 mb-1">Hiệu quả kinh doanh</h2><div class="small text-secondary">Theo ngày giao hàng (giờ Việt Nam)</div></div>
+      <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-sm btn-outline-secondary" th:href="@{/work(from=${analytics.today},to=${analytics.today})}">Hôm nay</a>
+        <a class="btn btn-sm btn-outline-secondary" th:href="@{/work(from=${analytics.today.minusDays(6)},to=${analytics.today})}">7 ngày</a>
+        <a class="btn btn-sm btn-outline-secondary" th:href="@{/work(from=${analytics.today.minusDays(29)},to=${analytics.today})}">30 ngày</a>
+        <a class="btn btn-sm btn-outline-secondary" th:href="@{/work(from=${analytics.today.withDayOfMonth(1)},to=${analytics.today})}">Tháng này</a>
+      </div>
+    </div>
+    <form method="get" th:action="@{/work}" class="row g-2 align-items-end">
+      <div class="col-sm-4"><label class="form-label w-100 mb-0">Từ ngày<input class="form-control" type="date" name="from" th:value="${revenueReport.from}" required></label></div>
+      <div class="col-sm-4"><label class="form-label w-100 mb-0">Đến ngày<input class="form-control" type="date" name="to" th:value="${revenueReport.to}" required></label></div>
+      <div class="col-sm-4 d-flex gap-2 flex-wrap"><button class="btn btn-primary" type="submit">Áp dụng</button><a class="btn btn-outline-primary" th:href="@{/work/revenue.csv(from=${revenueReport.from},to=${revenueReport.to})}">Xuất CSV ↓</a></div>
+    </form>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3"><div class="dash-kpi dash-kpi-primary">
+      <span class="dash-kpi-label">Doanh thu shop trong kỳ</span>
+      <strong th:text="${@fmt.money(tot.net)}"></strong>
+      <span class="dash-foot" th:if="${analytics.growthPercent != null}" th:classappend="${analytics.growthPercent.signum() &lt; 0 ? 'dash-down' : 'dash-up'}" th:text="${(analytics.growthPercent.signum() > 0 ? '+' : '') + analytics.growthPercent.toPlainString() + '% so với kỳ trước'}"></span>
+      <span class="dash-foot" th:if="${analytics.growthPercent == null}">Kỳ trước chưa có doanh thu</span>
+    </div></div>
+    <div class="col-sm-6 col-xl-3"><div class="dash-kpi dash-kpi-green">
+      <span class="dash-kpi-label">Tiền hàng sau giảm</span><strong th:text="${@fmt.money(tot.afterDiscount)}"></strong><span class="dash-foot">Trước khi trừ chiết khấu</span>
+    </div></div>
+    <div class="col-sm-6 col-xl-3"><div class="dash-kpi dash-kpi-purple">
+      <span class="dash-kpi-label">Chiết khấu nền tảng</span><strong th:text="${@fmt.money(tot.fee)}"></strong><span class="dash-foot">Theo tỷ lệ tại thời điểm đặt hàng</span>
+    </div></div>
+    <div class="col-sm-6 col-xl-3"><div class="dash-kpi dash-kpi-amber">
+      <span class="dash-kpi-label">Đơn đã giao &amp; thanh toán</span><strong th:text="${tot.count}"></strong><span class="dash-foot" th:text="${'Giá trị TB: ' + @fmt.money(tot.averageOrder)}"></span>
+    </div></div>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-xl-8"><section class="dash-panel h-100">
+      <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+        <div><h2 class="h5 mb-1">Xu hướng doanh thu</h2><p class="small text-secondary mb-0">Doanh thu shop sau chiết khấu, đơn vị VNĐ</p></div>
+        <div class="dash-legend"><span class="dash-dot" style="background:#2459ef"></span> Doanh thu</div>
+      </div>
+      <div class="dash-chart-wrap">
+        <canvas id="revenue-chart" role="img" aria-label="Biểu đồ doanh thu theo ngày, giá trị chính xác trong bảng bên dưới"></canvas>
+        <div id="revenue-tooltip" class="dash-tooltip" hidden></div>
+      </div>
+      <div hidden id="revenue-data"><span th:each="r:${revenueReport.daily}" th:attr="data-day=${r.day},data-value=${r.net.toPlainString()}"></span></div>
+      <p th:if="${tot.count == 0}" class="small text-secondary mb-0 mt-2">Chưa có đơn đủ điều kiện ghi nhận trong kỳ này.</p>
+    </section></div>
+    <div class="col-xl-4"><section class="dash-panel h-100">
+      <h2 class="h5 mb-1">Đối soát doanh thu</h2><p class="small text-secondary mb-3">Tổng hợp trong kỳ đã chọn</p>
+      <dl class="dash-money-list">
+        <div><dt>Tiền hàng</dt><dd th:text="${@fmt.money(tot.goods)}"></dd></div>
+        <div><dt>Giảm giá sản phẩm</dt><dd th:text="${'- ' + @fmt.money(tot.discount)}"></dd></div>
+        <div><dt>Chiết khấu nền tảng</dt><dd th:text="${'- ' + @fmt.money(tot.fee)}"></dd></div>
+        <div class="dash-money-total"><dt>Doanh thu shop</dt><dd th:text="${@fmt.money(tot.net)}"></dd></div>
+        <div><dt>Phí giao sau giảm (không tính vào doanh thu)</dt><dd th:text="${@fmt.money(tot.shipping)}"></dd></div>
+        <div><dt>Doanh thu kỳ trước</dt><dd th:text="${@fmt.money(analytics.previous.net)}"></dd></div>
+      </dl>
+      <p class="small text-secondary mb-0" th:text="${'Kỳ so sánh: ' + analytics.previous.from + ' – ' + analytics.previous.to}"></p>
+    </section></div>
+  </div>
+  <details class="dash-panel mb-4" open>
+    <summary class="fw-semibold">Chi tiết doanh thu theo ngày</summary>
+    <p class="small text-secondary mt-2">Chỉ ghi nhận đơn hiện đã giao, đã thanh toán và có ngày giao. Loại trừ đơn hủy, yêu cầu trả hàng, trả hàng và hoàn tiền. Đây không phải lợi nhuận.</p>
+    <div class="table-responsive"><table class="table dash-table mb-0">
+      <thead><tr><th>Ngày giao</th><th class="text-end">Số đơn</th><th class="text-end">Tiền hàng</th><th class="text-end">Giảm giá</th><th class="text-end">Chiết khấu</th><th class="text-end">Doanh thu shop</th></tr></thead>
+      <tbody>
+        <tr th:each="r:${revenueReport.rows}"><td th:text="${r.day}"></td><td th:text="${r.count}" class="text-end"></td><td th:text="${@fmt.money(r.goods)}" class="text-end"></td><td th:text="${@fmt.money(r.discount)}" class="text-end"></td><td th:text="${@fmt.money(r.fee)}" class="text-end"></td><td th:text="${@fmt.money(r.net)}" class="text-end fw-semibold"></td></tr>
+        <tr th:if="${#lists.isEmpty(revenueReport.rows)}"><td colspan="6" class="text-center text-secondary py-4">Không có doanh thu trong kỳ.</td></tr>
+      </tbody>
+      <tfoot><tr><th>Tổng</th><th class="text-end" th:text="${tot.count}"></th><th class="text-end" th:text="${@fmt.money(tot.goods)}"></th><th class="text-end" th:text="${@fmt.money(tot.discount)}"></th><th class="text-end" th:text="${@fmt.money(tot.fee)}"></th><th class="text-end" th:text="${@fmt.money(tot.net)}"></th></tr></tfoot>
+    </table></div>
+  </details>
+  <div class="row g-3">
+    <div class="col-lg-6"><section class="dash-panel h-100">
+      <h2 class="h5 mb-1">Top 5 sản phẩm bán chạy trong kỳ</h2><p class="small text-secondary">Số lượng thực tế từ đơn đủ điều kiện ghi nhận.</p>
+      <p th:if="${#lists.isEmpty(topProducts)}" class="text-secondary">Chưa có sản phẩm bán trong kỳ.</p>
+      <div class="dash-rank" th:each="p,st:${topProducts}" th:attr="data-rank-value=${p.quantity}">
+        <span class="dash-rank-index" th:text="${st.count}"></span><div class="flex-grow-1 min-w-0"><a class="fw-semibold" th:href="@{/seller/products/edit(id=${p.id})}" th:text="${p.name}"></a><div class="small text-secondary" th:text="${p.shop}"></div><div class="dash-rank-track"><span></span></div></div>
+        <strong class="text-nowrap" th:text="${p.quantity + ' sp'}"></strong>
+      </div>
+    </section></div>
+    <div class="col-lg-6"><section class="dash-panel h-100">
+      <div class="d-flex justify-content-between align-items-start gap-2"><div><h2 class="h5 mb-1">Cảnh báo tồn kho hiện tại</h2><p class="small text-secondary">Sản phẩm đang hiển thị, còn tối đa 5 đơn vị.</p></div><span class="dash-stock-count" th:text="${lowStockCount}"></span></div>
+      <p th:if="${#lists.isEmpty(lowStockProducts)}" class="text-success">Không có sản phẩm sắp hết hàng.</p>
+      <div class="dash-stock-row" th:each="p:${lowStockProducts}">
+        <div><a class="fw-semibold" th:href="@{/seller/products/edit(id=${p.id})}" th:text="${p.name}"></a><div class="small text-secondary" th:text="${p.shop.name}"></div></div>
+        <span class="badge" th:classappend="${p.stock == 0 ? 'text-bg-danger' : (p.stock &lt;= 2 ? 'text-bg-warning' : 'text-bg-light')}" th:text="${p.stock == 0 ? 'Hết hàng' : ('Còn ' + p.stock)}"></span>
+      </div>
+      <a th:href="@{/seller/products}" class="btn btn-outline-primary btn-sm mt-3">Quản lý tồn kho →</a>
+    </section></div>
+  </div>
 </section>
-<div class="row g-4">
-<div class="col-lg-7">
-<section class="panel">
-<h2 class="h5">Đơn hàng theo trạng thái</h2>
-<div class="d-flex justify-content-between border-bottom py-2" th:each="entry:${statusCounts}">
-<span th:text="${entry.key}">
-</span>
-<strong th:text="${entry.value}">
-</strong>
-</div>
+<section class="mb-4">
+  <h2 class="h5 mb-1">Tổng quan đơn hàng</h2><p class="small text-secondary">Tất cả đơn hàng trong phạm vi được phép, không phụ thuộc bộ lọc doanh thu.</p>
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-sm-4"><div class="dash-kpi dash-kpi-primary"><span class="dash-kpi-label">Tổng đơn hàng</span><strong th:text="${orderCount}"></strong></div></div>
+    <div class="col-6 col-sm-4"><div class="dash-kpi dash-kpi-green"><span class="dash-kpi-label">Đã giao</span><strong th:text="${deliveredCount}"></strong></div></div>
+    <div class="col-6 col-sm-4"><div class="dash-kpi dash-kpi-amber"><span class="dash-kpi-label">Đơn mới</span><strong th:text="${newCount}"></strong></div></div>
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-7"><section class="dash-panel h-100">
+      <h2 class="h5 mb-3">Cơ cấu trạng thái đơn hàng</h2>
+      <div class="dash-status-layout">
+        <div class="dash-donut"><canvas id="status-chart" role="img" aria-label="Biểu đồ cơ cấu đơn hàng"></canvas><div class="dash-donut-center"><strong th:text="${orderCount}"></strong><span>Đơn hàng</span></div></div>
+        <div id="status-data" class="dash-status-list">
+          <div class="dash-status-row" th:each="entry:${statusCounts}" th:attr="data-status-value=${entry.value}">
+            <span class="dash-dot"></span><span th:text="${entry.key}"></span><strong th:text="${entry.value}"></strong>
+          </div>
+        </div>
+      </div>
+    </section></div>
+    <div class="col-lg-5"><section class="dash-panel h-100">
+      <h2 class="h5 mb-3">Bắt đầu công việc</h2>
+      <a class="btn btn-primary d-block mb-2" th:href="@{/work/orders}">Xử lý đơn hàng →</a>
+      <a class="btn btn-outline-primary d-block mb-2" sec:authorize="hasAnyRole('VENDOR','MANAGER','ADMIN')" th:href="@{/seller/products}">Quản lý sản phẩm →</a>
+      <a class="btn btn-outline-secondary d-block" th:href="@{/orders}">Đơn mua cá nhân</a>
+      <p class="small text-secondary mt-3 mb-0" sec:authorize="hasRole('SHIPPER')">Chỉ hiển thị đơn được phân công cho bạn.</p>
+      <div th:each="s:${scopeShops}" class="dash-shop-row">
+        <strong th:text="${s.name}"></strong><span class="badge" th:classappend="${s.active?'text-bg-success':'text-bg-warning'}" th:text="${s.active?'Hoạt động':'Tạm ngưng / chờ duyệt'}"></span>
+        <div class="small text-secondary w-100" th:text="'Tỷ lệ chiết khấu hiện tại: '+${s.commission}+'%'"></div>
+      </div>
+    </section></div>
+  </div>
 </section>
-</div>
-<div class="col-lg-5">
-<section class="panel">
-<h2 class="h5">Bắt đầu công việc</h2>
-<a class="btn btn-primary d-block mb-2" th:href="@{/work/orders}">Xử lý đơn hàng →</a>
-<a class="btn btn-outline-primary d-block mb-2" sec:authorize="hasAnyRole('VENDOR','MANAGER','ADMIN')" th:href="@{/seller/products}">Quản lý sản phẩm →</a>
-<a class="btn btn-outline-dark d-block" th:href="@{/orders}">Đơn mua cá nhân</a>
-<p class="small text-secondary mt-3" sec:authorize="hasRole('SHIPPER')">Bạn chỉ nhìn thấy đơn được giao cho tài khoản của mình. Cập nhật theo thứ tự: đã lấy hàng → đang giao → đã giao.</p>
-<div th:each="s:${scopeShops}" class="small mt-3">
-<strong th:text="${s.name}">
-</strong>
-<span class="badge ms-2" th:classappend="${s.active?'text-bg-success':'text-bg-warning'}" th:text="${s.active?'Đang hoạt động':'Chờ duyệt / tạm ngưng'}">
-</span>
-<p class="text-secondary" th:text="'Chiết khấu nền tảng: '+${s.commission}+'%'">
-</p>
-</div>
-<div sec:authorize="hasAnyRole('ADMIN','MANAGER')" class="border-top pt-3 mt-3">Tổng chiết khấu nền tảng: <strong th:text="${@fmt.money(fees)}">
-</strong>
-</div>
-</section>
-</div>
-</div>
 </main>
-<footer th:replace="~{fragments :: footer}">
-</footer>
+<script th:src="@{/assets/dashboard.js(v=1)}" defer></script>
+<footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>

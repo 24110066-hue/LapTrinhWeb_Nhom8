@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('So sánh sản phẩm')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container py-4">
+  <h1 class="h2">So sánh sản phẩm</h1>
+  <p class="text-secondary">Chọn 2–4 sản phẩm cùng danh mục để đối chiếu giá, tồn kho và thông số.</p>
+  <section class="panel mb-4">
+    <form method="get" th:action="@{/compare}" class="row g-2 align-items-end mb-4">
+      <div class="col-md-7"><label for="compare-category" class="form-label">Danh mục</label>
+        <select class="form-select" id="compare-category" name="category" required>
+          <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == compareCategory}"></option>
+        </select></div>
+      <div class="col-md-3"><button class="btn btn-outline-primary">Chọn danh mục</button></div>
+    </form>
+    <form method="get" th:action="@{/compare}" data-compare-form>
+      <input type="hidden" name="category" th:value="${compareCategory}">
+      <div class="d-flex gap-3 align-items-center flex-wrap mb-2"><label class="form-label mb-0" for="compare-search">Lọc theo tên, mã hoặc shop</label>
+        <input id="compare-search" type="search" class="form-control w-auto flex-fill" placeholder="Nhập tên sản phẩm" data-compare-search></div>
+      <p th:if="${#lists.isEmpty(options)}" class="text-secondary">Danh mục chưa có sản phẩm công khai.</p>
+      <div class="compare-options">
+        <label th:each="p : ${options}" class="compare-option" th:attr="data-search=${p.name + ' ' + p.brand + ' ' + p.code + ' ' + p.shop.name}">
+          <input type="checkbox" class="form-check-input" name="ids" th:value="${p.id}" th:checked="${chosenIds.contains(p.id)}" data-compare-check>
+          <img th:src="${p.image}" th:alt="${p.name}" width="60" height="50" loading="lazy">
+          <span><strong class="d-block" th:text="${p.name}"></strong><small class="text-secondary" th:text="${p.shop.name + ' · ' + @fmt.money(p.salePrice)}"></small></span>
+        </label>
+      </div>
+      <div class="d-flex align-items-center gap-3 flex-wrap mt-3">
+        <button class="btn btn-primary" type="submit">So sánh đã chọn</button>
+        <span class="small text-secondary" data-compare-count th:text="${chosen.size() + '/4 sản phẩm'}"></span>
+      </div>
+    </form>
+  </section>
+  <div th:if="${chosen.size() == 1}" class="alert alert-info">Chọn thêm ít nhất một sản phẩm để so sánh.</div>
+  <section class="panel" th:if="${!chosen.isEmpty()}">
+    <h2 class="h5">Bảng đối chiếu</h2>
+    <div class="table-responsive">
+      <table class="table table-bordered compare-table align-middle">
+        <thead><tr><th scope="col">Tiêu chí</th>
+          <th scope="col" th:each="p : ${chosen}">
+            <img th:src="${p.image}" th:alt="${p.name}" width="160" height="100" class="compare-image">
+            <a th:href="@{/products/{id}(id=${p.id})}" class="d-block mt-2" th:text="${p.name}"></a>
+          </th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Giá bán</th><td th:each="p : ${chosen}" class="fw-semibold text-primary" th:text="${@fmt.money(p.salePrice)}"></td></tr>
+          <tr><th scope="row">Cửa hàng</th><td th:each="p : ${chosen}" th:text="${p.shop.name}"></td></tr>
+          <tr><th scope="row">Hãng / mã</th><td th:each="p : ${chosen}" th:text="${p.brand + ' · ' + p.code}"></td></tr>
+          <tr><th scope="row">Tồn kho</th><td th:each="p : ${chosen}" th:classappend="${p.stock > 0 ? 'text-success' : 'text-danger'}" th:text="${p.stock > 0 ? 'Còn ' + p.stock : 'Hết hàng'}"></td></tr>
+          <tr><th scope="row">Đánh giá</th><td th:each="p : ${chosen}" th:text="${@fmt.rating(p.rating) + ' / 5'}"></td></tr>
+          <tr><th scope="row">Đã bán</th><td th:each="p : ${chosen}" th:text="${p.sold}"></td></tr>
+          <tr><th scope="row">Thông số kỹ thuật</th><td th:each="p : ${chosen}" class="compare-spec" th:text="${#strings.isEmpty(p.specs) ? 'Chưa có dữ liệu' : p.specs}"></td></tr>
+          <tr><th scope="row">Mua hàng</th><td th:each="p : ${chosen}"><a class="btn btn-outline-primary btn-sm" th:href="@{/products/{id}(id=${p.id})}">Chi tiết</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small text-secondary mb-0">Thông số lấy từ dữ liệu người bán, không suy diễn hiệu năng khi thiếu dữ liệu.</p>
+  </section>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

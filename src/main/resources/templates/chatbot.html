@@ -6,24 +6,25 @@
 <main class="container py-4 pc-chat-page">
   <div class="panel p-4">
     <h1 class="h3 mb-2">Trợ lý tư vấn PCStore</h1>
-    <p class="text-secondary mb-3">Tra cứu tất cả danh mục còn hàng theo tên, hãng, mã và ngân sách; hỏi AI về kiến thức chung.</p>
+    <p class="text-secondary mb-3">Tra cứu tất cả danh mục còn hàng theo tên, hãng, mã và ngân sách; tư vấn Build PC theo ngân sách và hỏi Ollama về kiến thức chung.</p>
     <form method="post" th:action="@{/chatbot/ask}" class="mb-3">
       <input type="hidden" name="previousMessage" th:value="${previousMessage}">
       <label class="form-label fw-semibold" for="page-chat-input">Câu hỏi của bạn</label>
       <div class="d-flex gap-2 flex-wrap">
         <input class="form-control flex-grow-1 w-auto" id="page-chat-input" name="message" maxlength="500" required
-            autocomplete="off" placeholder="Ví dụ: VGA dưới 8 triệu">
+            autocomplete="off" placeholder="Ví dụ: Build PC gaming 20 triệu">
         <button class="btn btn-primary" type="submit">Gửi câu hỏi</button>
       </div>
-      <div class="form-text">Thử: Chuột Razer, màn hình dưới 3 triệu, tai nghe, thanh toán COD.</div>
+      <div class="form-text">Thử: Build PC gaming 20 triệu, Chuột Razer, màn hình dưới 3 triệu, thanh toán COD.</div>
     </form>
     <div class="alert alert-warning" role="alert" th:if="${chatError != null}" th:text="${chatError}"></div>
     <section th:if="${chatReply != null}" aria-live="polite" class="rounded-3 p-3 bg-light border">
       <div class="small fw-semibold text-secondary">Câu hỏi</div>
       <p class="mb-3 text-break" th:text="${question}"></p>
       <div class="badge bg-primary mb-2"
-          th:text="${chatReply.mode() == 'ai' ? 'AI · Ollama' : (chatReply.mode() == 'catalog' ? 'Tra cứu trực tiếp · Database' : (chatReply.mode() == 'faq' ? 'Hướng dẫn PCStore' : 'Tư vấn tự động · Không dùng AI'))}"></div>
+          th:text="${chatReply.mode() == 'ai' ? 'AI · Ollama' : (chatReply.mode() == 'build' ? 'Build PC · Database' : (chatReply.mode() == 'catalog' ? 'Tra cứu trực tiếp · Database' : (chatReply.mode() == 'faq' ? 'Hướng dẫn PCStore' : 'Tư vấn tự động · Không dùng AI')))}"></div>
       <div class="pc-chat-answer mb-3" th:text="${chatReply.answer()}"></div>
+      <a th:if="${chatReply.mode() == 'build'}" class="btn btn-outline-primary mb-3" th:href="@{/build-pc(budget=${chatReply.buildBudget()},purpose=${chatReply.buildPurpose()},recommend=${chatReply.buildBudget() != null})}">Mở trang Build PC</a>
       <div class="row g-2" th:if="${!chatReply.products().isEmpty()}">
         <div class="col-md-6" th:each="product : ${chatReply.products()}">
           <a class="pc-chat-result d-block h-100 text-reset text-decoration-none"

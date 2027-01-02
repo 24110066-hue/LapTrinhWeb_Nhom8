@@ -24,9 +24,14 @@ public class WorkController {
       @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate from,
       @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate to) {
     var u = access.user(a.getName());
-    m.addAllAttributes(views.dashboard(u));
-    if (u.role == Role.VENDOR || u.role == Role.MANAGER || u.role == Role.ADMIN)
-      m.addAttribute("revenueReport", revenue.report(u, from, to));
+    m.addAllAttributes(views.dashboard(u, from, to));
+    if (u.role == Role.VENDOR || u.role == Role.MANAGER || u.role == Role.ADMIN) {
+      var scoped = views.workProducts(u).stream().filter(p -> p.active && p.shop.active && p.category.active).toList();
+      var low = scoped.stream().filter(p -> p.stock <= 5)
+          .sorted(java.util.Comparator.comparingInt((Product p) -> p.stock).thenComparing(p -> p.id)).toList();
+      m.addAttribute("lowStockCount", low.size());
+      m.addAttribute("lowStockProducts", low.stream().limit(8).toList());
+    }
     return "work/dashboard";
   }
 

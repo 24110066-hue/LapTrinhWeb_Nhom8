@@ -41,6 +41,12 @@ public interface ProductRepository
       + " where p.active=true and c.active=true and s.active=true")
   List<ChatCatalogRow> chatbotCatalog();
 
+  @Query("select p from Product p where p.active=true and p.shop.active=true and p.category.active=true order by p.id")
+  List<Product> publicProducts();
+
+  @Query("select p from Product p where p.active=true and p.shop.active=true and p.category.active=true and p.category.id=:category order by p.name, p.id")
+  List<Product> publicProductsInCategory(@Param("category") Long category);
+
   List<Product> findBySku(String sku);
   Optional<Product> findByShopIdAndSku(Long shopId, String sku);
 }

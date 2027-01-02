@@ -12,8 +12,10 @@
 <div class="d-flex justify-content-between flex-wrap gap-3 my-3">
 <h1 class="h2" th:text="'Đơn hàng #'+${order.id}">
 </h1>
-<span class="status align-self-center" th:text="${order.status.label}">
-</span>
+<div class="d-flex gap-2 flex-wrap align-items-center">
+<span class="status" th:text="${order.status.label}"></span>
+<a th:if="${buyer or manageShop}" class="btn btn-outline-primary btn-sm" th:href="@{/orders/{id}/invoice.pdf(id=${order.id})}">Tải phiếu đơn hàng PDF</a>
+</div>
 </div>
 <div class="row g-4">
 <div class="col-lg-8">
