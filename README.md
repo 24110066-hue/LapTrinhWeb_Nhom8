@@ -1,96 +1,152 @@
-# PCStore – Đồ án Lập trình Web, Nhóm 8
+# PCStore - Website bán máy tính và linh kiện
 
-Website thương mại điện tử nhiều cửa hàng chuyên máy tính, linh kiện và phụ kiện. Bản tài liệu đồng bộ ngày **02/01/2027** từ `ProjectLapTrinhWeb_Nhom8.zip`. Mã ứng dụng, template, SQL và kiểm thử được giữ nguyên theo ZIP đầu vào; các thay đổi lần bàn giao này nằm trong README và docs.
+Đồ án môn Lập trình Web - Nhóm 8, Trường Đại học Sư phạm Kỹ thuật TP. Hồ Chí Minh.
 
-## Thành viên và phân công
+PCStore là website bán máy tính, linh kiện và phụ kiện theo mô hình nhiều cửa hàng. Khách hàng có thể tìm kiếm sản phẩm, đặt hàng và theo dõi giao hàng. Hệ thống hỗ trợ quản lý cửa hàng, thanh toán trực tuyến và tư vấn sản phẩm qua chatbot.
 
-| Sinh viên | MSSV | Vai trò | Phạm vi |
-|---|---|---|---|
-| Phạm Trung Kiên | 24110030 | Guest / User | Catalog, OTP, đăng nhập, hồ sơ, giỏ, checkout, tương tác, giao diện chatbot |
-| Nguyễn Hồng Thành Khương | 24110029 | Vendor / Manager | Shop, catalog, đơn shop, khuyến mãi, doanh thu, kiểm tra catalog chatbot |
-| Nguyễn Hữu Vinh | 24110066 | Admin / Shipper | Quản trị, giao nhận, VNPAY, JWT, WebSocket, tích hợp chatbot, kiểm thử liên role |
+## Thành viên nhóm
 
-Đây là phân công nhiệm vụ, không phải chứng nhận tác giả từng dòng mã/commit. Xem [phân công](docs/PHAN_CONG.md), [báo cáo Word](docs/BAO_CAO.docx) và [GitHub](docs/GITHUB.md).
+| Họ và tên | MSSV | Phân công |
+| --- | --- | --- |
+| Phạm Trung Kiên | 24110030 | Guest, User |
+| Nguyễn Hồng Thành Khương | 24110029 | Vendor, Manager |
+| Nguyễn Hữu Vinh | 24110066 | Admin, Shipper |
 
-## Công nghệ và kiến trúc
+## Chức năng chính
 
-- Java 17 (JDK 17 hoặc 21), Spring Boot 3.5.7, Maven Wrapper, Spring MVC, Thymeleaf; Bootstrap 5, template Start Bootstrap Shop Homepage được tùy biến, fragment chung.
-- Spring Security, BCrypt cost 12, CSRF, session web; API JWT stateless, validation và phân quyền tại service.
-- Spring Data JPA/Hibernate, MySQL mặc định (H2 profile demo/test), transaction, khóa tồn kho, lịch sử trạng thái.
-- SMTP Email OTP, COD/VNPAY Sandbox, Cloudinary khi có cấu hình, WebSocket thông báo đơn, Ollama tùy chọn.
+- **Guest:** xem danh mục, tìm kiếm, lọc và xem chi tiết sản phẩm, đăng ký tài khoản.
+- **User:** xác thực email, quản lý thông tin cá nhân, giỏ hàng, đặt hàng, thanh toán, theo dõi đơn và đánh giá sản phẩm.
+- **Vendor:** đăng ký cửa hàng, quản lý sản phẩm, tồn kho, đơn hàng, khuyến mãi và doanh thu.
+- **Manager:** quản lý sản phẩm, đơn hàng, khách hàng và khuyến mãi của cửa hàng được phân công.
+- **Admin:** quản lý tài khoản, phân quyền, duyệt cửa hàng, danh mục, đơn vị vận chuyển và xử lý hoàn tiền.
+- **Shipper:** nhận đơn được phân công và cập nhật trạng thái giao hàng.
 
-![Kiến trúc ba tầng và tích hợp](docs/diagrams/architecture_current.png)
+Ngoài ra, website có thanh toán VNPAY Sandbox, xác thực OTP qua email, thông báo WebSocket và chatbot tra cứu sản phẩm, tư vấn linh kiện bằng Ollama.
 
-`web/` (Controller) → `service/` (nghiệp vụ, quyền, transaction) → `repository/` (JPA) → MySQL. `domain/` chứa entity; `config/` bảo mật và cấu hình; `resources/templates/` giao diện; `resources/static/` tài nguyên; `src/test/` kiểm thử. Chi tiết: [KIEN_TRUC](docs/KIEN_TRUC.md).
+## Công nghệ sử dụng
 
-## Chức năng
+| Thành phần | Công nghệ |
+| --- | --- |
+| Backend | Java 17, Spring Boot 3.5.7, Spring MVC |
+| Frontend | Thymeleaf, Bootstrap 5, HTML, CSS, JavaScript |
+| Database | MySQL, Spring Data JPA, Hibernate |
+| Bảo mật | Spring Security, BCrypt, JWT cho API |
+| Tích hợp | Gmail SMTP, VNPAY Sandbox, WebSocket, Ollama |
+| Kiểm thử | JUnit, Spring Boot Test, H2 |
 
-| Role | Tính năng |
-|---|---|
-| Guest | Trang chủ sản phẩm đã bán >10, giảm dần theo sold, phân trang; tìm/lọc, chi tiết, shop, đăng ký, chatbot |
-| User | Guest + top 20 mới/bán chạy/đánh giá/yêu thích có phân trang; profile, nhiều địa chỉ; giỏ DB, mua ngay; coupon, COD/VNPAY; lịch sử trạng thái, xác nhận nhận hàng, yêu thích/đã xem, review 1–5 sao, tối thiểu 50 ký tự, ảnh/video; trả hàng |
-| Vendor | Quyền mua hàng User; đăng ký shop chờ duyệt, trang shop, sản phẩm riêng, đơn shop, chương trình khuyến mãi, doanh thu |
-| Manager | Quản lý shop được gán, khách đã đặt tại shop, sản phẩm, đơn, coupon, chiết khấu; danh mục và nhà vận chuyển dùng chung |
-| Admin | Toàn hệ thống: tài khoản/role, duyệt shop, gán Manager, sản phẩm, danh mục, chiết khấu, coupon global, nhà vận chuyển, xử lý hoàn tiền |
-| Shipper | Đơn được phân công, thống kê, nhận hàng → đang giao → đã giao |
+Project được tổ chức theo mô hình ba tầng: Controller, Service và Repository.
 
-Luồng chính: NEW → CONFIRMED → PICKED_UP → SHIPPING → DELIVERED. Có CANCELED, RETURN_REQUESTED, RETURNED, REFUNDED theo điều kiện. VNPAY chỉ xác nhận thanh toán qua IPN hợp lệ; hoàn tiền ghi nhận thủ công có chứng từ, không phải API chuyển tiền. MOMO không triển khai; lựa chọn COD và VNPAY theo đề.
-
-## Cài đặt nhanh trên Windows / IntelliJ IDEA
-
-1. Giải nén, mở **thư mục pcstore chứa pom.xml**, chọn import Maven. JDK 17/21, Project SDK và language level 17; target bytecode 17, không đặt 5. Reload Maven.
-2. Mở MySQL Workbench, kết nối MySQL Server; lần đầu chạy toàn bộ `database/01-vscode-mysql.sql`. Nếu đã có database, giữ dữ liệu và backup, không reset.
-3. Nếu chưa có cấu hình riêng, tại PowerShell:
-   ```powershell
-   Copy-Item pcstore-local.properties.example pcstore-local.properties
-   ```
-   Điền DB_USERNAME, DB_PASSWORD, DB_URL theo máy. Không ghi đè cấu hình cũ.
-4. Chạy `vn.pcstore.PcStoreApplication` bằng nút Run (Shift+F10 nếu run configuration đã chọn), hoặc:
-   ```powershell
-   .\mvnw.cmd spring-boot:run
-   ```
-   Đợi Started PcStoreApplication; mở http://localhost:8080. Muốn http://pcstore.vn:8080, chạy `Cai_Dat_PCStore.bat` bằng quyền Administrator một lần; xem [tên miền local](docs/TEN_MIEN_LOCAL.md). Không phải domain Internet thật.
-5. Chưa có MySQL? Chạy `run-demo.bat` (H2 độc lập, OTP console). Không dùng H2 để chứng minh SMTP/MySQL thật.
-
-Xem thiết lập đầy đủ, tài khoản demo, SMTP, VNPAY, IntelliJ, Ollama, xử lý lỗi: **[HUONG_DAN_SETUP.md](docs/HUONG_DAN_SETUP.md)**. Có thể dùng VS Code theo [CHAY_VSCODE_MYSQL.md](docs/CHAY_VSCODE_MYSQL.md).
-
-## OTP, thanh toán và chatbot
-
-### OTP email
-Trong pcstore-local.properties, bật MAIL_MODE=smtp + thông tin SMTP, Gmail App Password. Restart, đăng ký bằng email nhận khác, nhập mã OTP, thử quên mật khẩu. Profile demo ghi OTP ra console, không gửi inbox.
-
-### VNPAY Sandbox
-Đặt VNPAY_TMN_CODE, VNPAY_HASH_SECRET, VNPAY_URL đúng email sandbox. Dùng ngrok HTTPS trỏ cổng 8080 khi cần IPN. BASE_URL là origin HTTPS của tunnel (không dấu / cuối). Return URL: `<BASE_URL>/payments/vnpay/return`; IPN: `<BASE_URL>/payments/vnpay/ipn`. Chạy backend và tunnel, truy cập **cùng origin HTTPS trong cả phiên thử**; localhost và ngrok có cookie khác nhau. Mã cấu hình đã có forward-headers-strategy: native và CSP form-action cho hai host sandbox. Không bỏ CSRF hoặc kiểm tra chữ ký. Xem [setup](docs/HUONG_DAN_SETUP.md) để kiểm PAID và xử lý lỗi đăng nhập/đăng xuất. Không dùng thẻ thật.
-
-### Trợ lý PCStore
-Widget **Trợ lý PC**, đường dẫn /chatbot, GET trang + POST /chatbot/ask hoặc /chatbot/message. Catalog trực tiếp MySQL: mỗi câu hỏi đọc dữ liệu đang công khai, lọc tên/brand/SKU/danh mục/giá/tồn, tối đa 5 thẻ sau xếp hạng. Vendor lưu sản phẩm mới hợp lệ thì có thể tra ngay, không huấn luyện lại AI. Hỏi “Chuột Razer còn hàng không?”, “Màn hình dưới 3 triệu”, “Tai nghe”, “Ghế gaming”.
- 
-Để bật AI kiến thức chung, cài Ollama, chạy `ollama pull qwen2.5:3b` và `ollama list`; hỏi **“Cách chọn tai nghe?”** để nhận nhãn AI · Ollama. Giá và tồn luôn do catalog, không phải LLM. Khi Ollama tắt, catalog vẫn hoạt động; tư vấn chung hiển thị nhãn không dùng AI. Xem [hướng dẫn chatbot](docs/HUONG_DAN_CHATBOT.md).
-
-## Kiểm thử và trạng thái nghiệm thu
-
-```powershell
-.\mvnw.cmd test
-.\mvnw.cmd "-Dtest=ChatbotTests,OllamaChatClientTests" test
+```text
+src/main/java/vn/pcstore/
+  web/          Controller
+  service/      Xử lý nghiệp vụ
+  repository/   Truy xuất dữ liệu
+  domain/       Entity
+  config/       Cấu hình hệ thống
+src/main/resources/
+  templates/    Giao diện Thymeleaf
+  static/       CSS, JavaScript và tài nguyên
+src/test/       Kiểm thử
+database/       Script MySQL
+docs/           Báo cáo và tài liệu hướng dẫn
 ```
 
-- Log 69 ca ngày 30/12/2026 chỉ là kết quả lịch sử, không phải toàn bộ phiên bản mới.
-- Lần sửa chatbot 02/01/2027: 13/13 parser + 25/25 catalog fixture, Java parse-only 83 tệp, JS mock/cú pháp PASS. Full Maven bị chặn tải dependency trong môi trường hỗ trợ; không tuyên bố bản này pass toàn bộ.
-- Người dùng đã báo chatbot hoạt động, cổng sandbox và Return URL xuất hiện, nhưng cần xác nhận IPN/PAID, login/logout sau return, email thật và dữ liệu mới trên chính máy nhóm.
-- Xem [kết quả](docs/KET_QUA_CAP_NHAT.md), [checklist CSV](docs/CHECKLIST_KIEM_THU.csv), [kiểm thử](docs/HUONG_DAN_KIEM_THU.md), [đối chiếu yêu cầu](docs/DOI_CHIEU_YEU_CAU.md).
+## Cài đặt và chạy project
 
-## Tài liệu nộp
+Yêu cầu: JDK 17, MySQL Server, Git và IntelliJ IDEA hoặc VS Code. Project có sẵn Maven Wrapper.
 
-| File | Nội dung |
-|---|---|
-| docs/BAO_CAO.docx | Báo cáo chi tiết giữ bìa gốc, sơ đồ, source, giao diện, setup, nhật ký prompt |
-| docs/BAO_CAO.md và BAO_CAO_TV1–TV3.md | Báo cáo cá nhân theo role |
-| docs/KIEN_TRUC.md, diagrams/ | Kiến trúc, ERD, sơ đồ hoạt động có DOT/PNG, code và UI minh họa |
-| docs/HUONG_DAN_SETUP.md | Hướng dẫn setup toàn bộ |
-| docs/HUONG_DAN_CHATBOT.md | Test catalog động và Ollama |
-| docs/PROMPT_AI.md | Prompt thực tế đã trích, không chứa secret |
-| docs/PHAN_CONG.md, GITHUB.md | Phân công và quy trình commit thật |
-| docs/DOI_CHIEU_YEU_CAU.md | Ma trận yêu cầu/triển khai và giới hạn |
-| docs/test-results/ | Log lịch sử (không sửa để tạo kết quả giả) |
+**1. Clone repository**
 
-**Bảo mật:** không commit pcstore-local.properties, .env, token ngrok, secret VNPAY, SMTP App Password hoặc JWT secret. Nếu đã chia sẻ bí mật, thu hồi/đổi ngay. Không mở tunnel demo chứa dữ liệu người dùng/thông tin thật; tài khoản mẫu có mật khẩu công khai nên chỉ dùng data thử cô lập, tắt tunnel sau demo. Backup DB và uploads trước khi thay project. File ZIP tài liệu không mang cấu hình cá nhân, database runtime hay lịch sử Git.
+```powershell
+git clone https://github.com/24110066-hue/LapTrinhWeb_Nhom8.git
+cd LapTrinhWeb_Nhom8
+```
+
+Mở thư mục chứa `pom.xml` trong IDE và chọn JDK 17.
+
+**2. Cấu hình database**
+
+Mở MySQL Workbench và chạy `database/01-vscode-mysql.sql` nếu cài đặt lần đầu. Nếu đã có database đang sử dụng thì không cần tạo lại.
+
+Tạo file cấu hình riêng nếu chưa có:
+
+```powershell
+Copy-Item pcstore-local.properties.example pcstore-local.properties
+```
+
+Điền `DB_URL`, `DB_USERNAME` và `DB_PASSWORD` theo MySQL trên máy.
+
+**3. Chạy ứng dụng**
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+Truy cập [http://localhost:8080](http://localhost:8080). Nếu muốn dùng địa chỉ `http://pcstore.vn:8080`, chạy `Cai_Dat_PCStore.bat` bằng quyền Administrator để cấu hình tên miền local.
+
+Có thể chạy `run-demo.bat` để thử nhanh với H2 khi chưa cài MySQL.
+
+## Cấu hình các chức năng tích hợp
+
+### Email OTP
+
+Trong `pcstore-local.properties`, đặt `MAIL_MODE=smtp` và cấu hình `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` theo tài khoản gửi mail. Với Gmail, sử dụng mật khẩu ứng dụng và bật xác minh hai bước.
+
+### VNPAY Sandbox
+
+Điền thông tin merchant thử nghiệm vào `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET` và `VNPAY_URL`.
+
+Khi demo thanh toán, mở thêm PowerShell và chạy:
+
+```powershell
+ngrok http 8080
+```
+
+Đặt `BASE_URL` bằng địa chỉ HTTPS ngrok đang cấp, không có dấu `/` ở cuối. Cấu hình Return URL và IPN tương ứng:
+
+```text
+<BASE_URL>/payments/vnpay/return
+<BASE_URL>/payments/vnpay/ipn
+```
+
+Khởi động lại ứng dụng nếu thay đổi cấu hình. Truy cập website bằng cùng địa chỉ HTTPS trong suốt phiên thanh toán và giữ ngrok hoạt động. Chỉ sử dụng thẻ thử nghiệm Sandbox.
+
+### Chatbot
+
+Chatbot lấy thông tin sản phẩm, giá và tồn kho từ database. Ollama được dùng cho các câu hỏi tư vấn kiến thức chung về máy tính và linh kiện.
+
+Sau khi cài Ollama, tải model:
+
+```powershell
+ollama pull qwen2.5:3b
+```
+
+Chạy `ollama serve` nếu dịch vụ chưa hoạt động. Cấu hình `CHATBOT_MODE=auto` và `CHATBOT_MODEL=qwen2.5:3b` trong file cấu hình local.
+
+## Kiểm thử
+
+```powershell
+.\mvnw.cmd "-Dmaven.compiler.proc=full" "-DforkCount=1" "-DreuseForks=false" clean test
+```
+
+Kết quả ngày 02/01/2027 trên máy Vinh và Khương:
+
+```text
+Tests run: 94, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+Các lớp test được chạy bằng JVM riêng để tránh lỗi timeout WebSocket đã gặp khi chạy chung. Kết quả trên không thay thế việc kiểm tra các dịch vụ thực tế như MySQL, SMTP và VNPAY.
+
+## Tài liệu và đóng góp
+
+- [Báo cáo đồ án](docs/BAO_CAO.docx)
+- [Hướng dẫn cài đặt chi tiết](docs/HUONG_DAN_SETUP.md)
+- [Kiến trúc hệ thống](docs/KIEN_TRUC.md)
+- [Hướng dẫn chatbot](docs/HUONG_DAN_CHATBOT.md)
+- [Kiểm thử Guest/User](docs/KIEM_TRA_GUEST_USER_KIEN.md)
+- [Kiểm thử Vendor/Manager](docs/KIEM_TRA_VENDOR_MANAGER_KHUONG.md)
+- [Lịch sử commit](https://github.com/24110066-hue/LapTrinhWeb_Nhom8/commits/main/)
+- [Pull Request Guest/User](https://github.com/24110066-hue/LapTrinhWeb_Nhom8/pull/1) và [Pull Request Vendor/Manager](https://github.com/24110066-hue/LapTrinhWeb_Nhom8/pull/2)
+
+Không đưa `pcstore-local.properties`, mật khẩu database, mật khẩu ứng dụng Gmail, khóa VNPAY hoặc token ngrok lên GitHub.
