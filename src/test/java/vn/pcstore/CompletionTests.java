@@ -131,4 +131,18 @@ class CompletionTests {
     assertThatThrownBy(() -> revenue.report(u("admin"), LocalDate.of(2026, 12, 2), LocalDate.of(2026, 12, 1)))
         .isInstanceOf(IllegalArgumentException.class);
   }
+  @Test void dashboardRendersNewChartsAndKeepsRevenueScoped() throws Exception {
+    LocalDate day = LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh"));
+    for (String role : java.util.List.of("vendor", "manager", "admin")) {
+      mvc.perform(get("/work").param("from", day.minusDays(7).toString()).param("to", day.toString())
+              .with(user(u(role).email).roles(role.toUpperCase(java.util.Locale.ROOT))))
+          .andExpect(status().isOk())
+          .andExpect(content().string(org.hamcrest.Matchers.containsString("revenue-chart")))
+          .andExpect(content().string(org.hamcrest.Matchers.containsString("status-chart")));
+    }
+    mvc.perform(get("/work").with(user(u("user").email).roles("USER")))
+        .andExpect(status().isOk())
+        .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("revenue-chart"))));
+  }
+
 }

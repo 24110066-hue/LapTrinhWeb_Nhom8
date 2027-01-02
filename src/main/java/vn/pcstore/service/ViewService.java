@@ -12,6 +12,7 @@ import vn.pcstore.repository.*;
 @RequiredArgsConstructor
 public class ViewService {
   private final AccessService access;
+  private final RevenueService revenue;
   private final ManagementService management;
   private final ShopRepository shops;
   private final CategoryRepository categories;
@@ -154,28 +155,29 @@ public class ViewService {
   }
 
   public Map<String, Object> dashboard(UserAccount u) {
+    return dashboard(u, null, null);
+  }
+
+  @org.springframework.transaction.annotation.Transactional(readOnly = true)
+  public Map<String, Object> dashboard(UserAccount u, java.time.LocalDate from, java.time.LocalDate to) {
     var m = new HashMap<String, Object>();
     var list = management.scopeOrders(u);
     m.put("orderCount", list.size());
     m.put("deliveredCount", list.stream().filter(o -> o.status == OrderStatus.DELIVERED).count());
     m.put("newCount", list.stream().filter(o -> o.status == OrderStatus.NEW).count());
-    m.put(
-        "revenue",
-        list.stream()
-            .filter(o -> o.status == OrderStatus.DELIVERED)
-            .map(PurchaseOrder::getShopRevenue)
-            .reduce(BigDecimal.ZERO, BigDecimal::add));
-    m.put(
-        "fees",
-        list.stream()
-            .filter(o -> o.status == OrderStatus.DELIVERED)
-            .map(PurchaseOrder::getPlatformFee)
-            .reduce(BigDecimal.ZERO, BigDecimal::add));
     var stats = new LinkedHashMap<String, Long>();
     for (var s : OrderStatus.values())
       stats.put(s.label, list.stream().filter(o -> o.status == s).count());
     m.put("statusCounts", stats);
     m.put("scopeShops", management.scope(u));
+    if (Set.of(Role.VENDOR, Role.MANAGER, Role.ADMIN).contains(u.role)) {
+      var analytics = revenue.analyze(list, from, to);
+      m.put("analytics", analytics);
+      m.put("revenueReport", analytics.report());
+      m.put("revenue", analytics.report().net());
+      m.put("fees", analytics.report().totals().fee());
+      m.put("topProducts", analytics.topProducts());
+    }
     return m;
   }
 

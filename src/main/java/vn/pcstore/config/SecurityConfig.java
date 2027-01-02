@@ -116,6 +116,8 @@ public class SecurityConfig {
                         "/vendor/**",
                         "/uploads/**",
                         "/auth/**",
+                        "/build-pc",
+                        "/compare",
                         "/chatbot",
                         "/chatbot/ask",
                         "/chatbot/message",

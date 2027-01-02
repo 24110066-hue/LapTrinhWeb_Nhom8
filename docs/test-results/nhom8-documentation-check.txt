@@ -1,0 +1,18 @@
+Kiểm tra bản ZIP Lập trình Web – Nhóm 8 (02/01/2027)
+Phạm vi: README, docs, thông tin nhóm, nhãn cuối trang phiếu PDF; không thay đổi nghiệp vụ.
+Java 21 runtime, trình biên dịch Java source/target 17 (kiểm tra độc lập).
+Parsed Java files (src/main/java + src/test/java): 95; syntax errors: 0.
+Soát thống kê kiểm thử: 111 khai báo @Test trong 16 lớp.
+Smoke.java: 10 kiểm tra đạt, bao gồm:
+PASS 7 components within exact budget
+PASS confirmed socket and DDR
+PASS out of stock excluded
+PASS low budget returns safe partial
+PASS both mismatch checks
+PASS unknown spec not assumed
+PASS category mapping
+PASS duplicate slot rejected
+PASS invalid budget rejected
+PASS PDF header
+Phiếu mẫu PDF sinh lại thành công, 3 trang; nhãn cuối trang Lập trình Web.
+Đây là kiểm tra độc lập, không phải toàn bộ bộ kiểm thử Maven/Spring Boot; chưa nghiệm thu MySQL, OTP và VNPAY thực tế của bản ZIP này.

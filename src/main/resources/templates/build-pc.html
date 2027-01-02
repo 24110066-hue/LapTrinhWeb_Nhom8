@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments :: head('Build PC')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main class="container py-4">
+  <div th:replace="~{fragments :: alerts}"></div>
+  <section class="builder-hero mb-4">
+    <div>
+      <h1 class="h2 mb-2">Xây dựng cấu hình PC</h1>
+      <p class="mb-0">Chọn linh kiện từ các cửa hàng theo ngân sách, kiểm tra thông số và thêm vào giỏ.</p>
+    </div>
+    <img th:src="@{/assets/products/pcquangcao.jpg}" alt="Máy tính gaming minh họa" width="280" height="160">
+  </section>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <form method="get" th:action="@{/build-pc}" class="panel" id="build-options">
+        <div class="row g-3 align-items-end mb-4">
+          <div class="col-md-6"><label for="build-budget" class="form-label fw-semibold">Ngân sách (đồng)</label>
+            <input id="build-budget" name="budget" type="number" min="1" max="1000000000" step="1" class="form-control" th:value="${build.budget()}" placeholder="15000000"></div>
+          <div class="col-md-6"><label for="build-purpose" class="form-label fw-semibold">Mục đích sử dụng</label>
+            <select name="purpose" id="build-purpose" class="form-select">
+              <option value="gaming" th:selected="${build.purpose() == 'gaming'}">Gaming</option>
+              <option value="office" th:selected="${build.purpose() == 'office'}">Văn phòng</option>
+              <option value="creator" th:selected="${build.purpose() == 'creator'}">Đồ họa / sáng tạo</option>
+            </select></div>
+          <div class="col-12"><button class="btn btn-primary" name="recommend" value="true">Gợi ý trong ngân sách</button>
+            <p class="form-text">Ưu tiên đủ nhóm linh kiện, tránh xung đột đã xác định, chọn phương án tiết kiệm. Không dự đoán FPS hoặc hiệu năng.</p></div>
+        </div>
+        <div th:each="slot : ${build.slots()}" class="builder-slot">
+          <label class="fw-semibold form-label" th:for="${'slot-' + slot.slot().name()}" th:text="${slot.slot().label}"></label>
+          <select name="ids" class="form-select" data-build-part th:id="${'slot-' + slot.slot().name()}">
+            <option value="">Chưa chọn</option>
+            <option th:if="${slot.selected() != null and slot.selected().stock <= 0}" th:value="${slot.selected().id}" th:text="${slot.selected().name + ' — Hết hàng'}" th:attr="data-price=${slot.selected().salePrice}" selected></option>
+            <option th:each="p : ${slot.products()}" th:value="${p.id}" th:attr="data-price=${p.salePrice}" th:selected="${slot.selected() != null and slot.selected().id == p.id}"
+              th:text="${p.name + ' · ' + p.shop.name + ' · ' + @fmt.money(p.salePrice)}"></option>
+          </select>
+          <div class="form-text text-warning" th:if="${#lists.isEmpty(slot.products())}">Chưa có sản phẩm công khai còn hàng ở nhóm này.</div>
+          <div class="builder-choice" th:if="${slot.selected() != null}">
+            <img th:src="${slot.selected().image}" th:alt="${slot.selected().name}" loading="lazy" width="72" height="56">
+            <div><a class="fw-semibold" th:href="@{/products/{id}(id=${slot.selected().id})}" th:text="${slot.selected().name}"></a>
+              <div class="small text-secondary" th:text="${slot.selected().shop.name + ' · Còn ' + slot.selected().stock}"></div></div>
+            <strong class="ms-auto text-primary text-nowrap" th:text="${@fmt.money(slot.selected().salePrice)}"></strong>
+          </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap mt-3">
+          <button type="submit" class="btn btn-outline-primary">Kiểm tra cấu hình đã chọn</button>
+          <a class="btn btn-light" th:href="@{/build-pc}">Chọn lại</a>
+        </div>
+      </form>
+    </div>
+    <div class="col-lg-4">
+      <section class="panel builder-summary" aria-labelledby="build-summary">
+        <h2 class="h5" id="build-summary">Tổng cấu hình</h2>
+        <div class="small text-secondary" th:text="${build.plan().parts().size() + '/7 nhóm đã chọn'}"></div>
+        <div class="progress my-3" role="progressbar" aria-label="Nhóm linh kiện đã chọn" th:attr="aria-valuenow=${build.plan().parts().size()}" aria-valuemin="0" aria-valuemax="7">
+          <div class="progress-bar" th:style="${'width:' + (build.plan().parts().size() * 100 / 7) + '%'}"></div>
+        </div>
+        <div class="small text-secondary">Tổng giá linh kiện</div>
+        <div class="fs-3 fw-bold text-primary" data-build-total th:text="${@fmt.money(build.plan().total())}"></div>
+        <p th:if="${build.budget() != null}" class="small" th:classappend="${build.withinBudget() ? 'text-success' : 'text-danger'}">
+          <span th:text="${build.withinBudget() ? 'Trong ngân sách ' : 'Vượt ngân sách '}"></span><span th:text="${@fmt.money(build.budget())}"></span>
+        </p>
+        <p class="small text-secondary">Chưa gồm vận chuyển, voucher, tản nhiệt ngoài và công lắp đặt. Giá được kiểm tra lại khi đặt hàng.</p>
+        <div class="alert alert-warning py-2" th:if="${!build.plan().complete()}">
+          Còn thiếu: <span th:each="s,iter : ${build.plan().missing()}" th:text="${s.label + (iter.last ? '' : ', ')}"></span>.
+        </div>
+        <div class="alert alert-danger py-2" th:if="${!build.plan().check().conflicts().isEmpty()}">
+          <strong>Có xung đột thông số</strong>
+          <ul class="mb-0 ps-3"><li th:each="note : ${build.plan().check().conflicts()}" th:text="${note}"></li></ul>
+        </div>
+        <h3 class="h6 mt-3">Kiểm tra tương thích cơ bản</h3>
+        <p th:if="${build.plan().parts().isEmpty()}" class="small text-secondary">Chọn linh kiện để kiểm tra socket và chuẩn RAM.</p>
+        <ul class="small ps-3"><li th:each="note : ${build.plan().check().notes()}" th:text="${note}"></li></ul>
+        <p data-build-dirty class="alert alert-info small d-none">Lựa chọn đã thay đổi. Bấm kiểm tra cấu hình để cập nhật xác nhận trước khi thêm giỏ.</p>
+        <form sec:authorize="isAuthenticated()" method="post" th:action="@{/build-pc/cart}" th:if="${build.addable()}">
+          <input th:each="p : ${build.selected()}" type="hidden" name="ids" th:value="${p.id}">
+          <input type="hidden" name="budget" th:value="${build.budget()}">
+          <button class="btn btn-primary w-100" data-build-cart type="submit" th:text="${build.plan().complete() ? 'Thêm cấu hình vào giỏ' : 'Thêm linh kiện đã chọn vào giỏ'}"></button>
+        </form>
+        <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-primary w-100">Đăng nhập để mua</a>
+        <p class="small mt-3 mb-0"><a th:href="@{/chatbot}">Hỏi trợ lý PC về cách chọn cấu hình →</a></p>
+      </section>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

@@ -12,10 +12,15 @@ import vn.pcstore.repository.ProductRepository;
 public class ChatbotService {
   private final ProductRepository products;
   private final OllamaChatClient ollama;
+  private final ShoppingToolsService tools;
 
   // DTOs are explicitly allowlisted: never serialize an entity, shop owner, user, or order.
   public record Suggestion(Long id, String name, String shop, BigDecimal price, int stock) {}
-  public record Reply(String mode, String answer, List<Suggestion> products) {}
+  public record Reply(String mode, String answer, List<Suggestion> products, BigDecimal buildBudget, String buildPurpose) {
+    public Reply(String mode, String answer, List<Suggestion> products) {
+      this(mode, answer, products, null, null);
+    }
+  }
 
   public Reply reply(String message, String previousMessage) {
     String q = Rule.text(message, 1, 500, "Câu hỏi");
@@ -24,6 +29,13 @@ public class ChatbotService {
     String n = ChatbotQuery.normalize(q);
     String faq = faq(n);
     if (faq != null) return new Reply("faq", faq, List.of());
+
+    String prior = ChatbotQuery.normalize(previous);
+    if (asksBuild(n) || (asksBuild(prior) && buildBudgetFollowUp(q))) {
+      var amount = ChatbotQuery.parse(q).budget();
+      if (amount == null) return new Reply("build", "Bạn dự định chi bao nhiêu cho bộ PC? Ví dụ: Build PC gaming 20 triệu. Hoặc mở trang Build PC để tự chọn.", List.of());
+      return buildReply(amount, n + " " + ChatbotQuery.normalize(previous));
+    }
 
     // Product lookup is authoritative Java/DB output. Do not ask a small LLM to
     // decide prices, inventory, or whether the matching product actually exists.
@@ -55,6 +67,39 @@ public class ChatbotService {
     var result = found.items().stream()
         .map(p -> new Suggestion(p.id(), p.name(), p.shop(), p.salePrice(), p.stock())).toList();
     return new Reply("catalog", catalogAnswer(request, found, result), result);
+  }
+
+  private boolean asksBuild(String q) {
+    return q.matches(".*\\b(build pc|lap pc|rap pc|lap may tinh|tu lap pc|xay dung cau hinh|lap cau hinh|cau hinh pc|goi y cau hinh|tu van cau hinh)\\b.*");
+  }
+
+  private boolean buildBudgetFollowUp(String q) {
+    if (ChatbotQuery.parse(q).budget() == null) return false;
+    String remaining = ChatbotQuery.withoutMoney(q)
+        .replaceAll("\\b(toi co|ngan sach|duoi|toi da|khoang|tang len|giam con|thi sao|thoi|dong|vnd)\\b", "")
+        .replaceAll("[\\s.,!?]+", "");
+    return remaining.isEmpty();
+  }
+
+  private Reply buildReply(BigDecimal amount, String question) {
+    // Prices are determined by live catalog data and a deterministic budget/compatibility planner.
+    // Ollama is not asked to fabricate parts, prices, compatibility or benchmarks.
+    String purpose = question.matches(".*\\b(van phong|office)\\b.*") ? "office"
+        : question.matches(".*\\b(do hoa|creator|render|edit video)\\b.*") ? "creator" : "gaming";
+    amount = BuildPlanner.budget(amount);
+    var view = tools.build(List.of(), amount, purpose, true);
+    var plan = view.plan();
+    var result = view.selected().stream()
+        .map(p -> new Suggestion(p.id, p.name, p.shop.name, p.getSalePrice(), p.stock)).toList();
+    var summary = new StringBuilder("Gợi ý tiết kiệm theo ngân sách ").append(money(amount))
+        .append(": ").append(result.size()).append("/7 nhóm linh kiện, tổng ").append(money(plan.total()))
+        .append(" (chưa gồm phí giao, voucher và phụ kiện bổ sung).");
+    if (!plan.complete()) summary.append(" Còn thiếu: ").append(String.join(", ",
+        plan.missing().stream().map(BuildPlanner.Slot::getLabel).toList())).append(". Chưa phải bộ PC hoàn chỉnh.");
+    else summary.append(" Đã chọn đủ 7 nhóm cơ bản, cần xác minh thông số trước khi lắp.");
+    summary.append(" ").append(String.join(" ", plan.check().notes()));
+    if (result.isEmpty()) summary.append(" Chưa có linh kiện phù hợp với ngân sách.");
+    return new Reply("build", summary.toString(), result, amount, purpose);
   }
 
   private boolean isGeneralAdvice(String q) {
