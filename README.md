@@ -2,7 +2,7 @@
 
 **Đồ án Lập trình Web – Nhóm 8**  
 Trường Đại học Sư phạm Kỹ thuật TP. Hồ Chí Minh – Khoa Công nghệ thông tin  
-Lớp học phần: WEBR330479 · Giảng viên hướng dẫn: Nguyễn Thanh Tuấn
+Lớp học phần: WEBR330479 · Giảng viên hướng dẫn: Nguyễn Hữu Trung
 
 PCStore là website bán linh kiện, máy tính và phụ kiện công nghệ theo mô hình nhiều cửa hàng. Người mua có thể tìm kiếm, so sánh, đặt hàng và theo dõi đơn; người bán quản lý sản phẩm, khuyến mãi, đơn hàng và doanh thu. Hệ thống phân quyền giữa khách hàng, người bán, quản lý, quản trị viên và nhân viên giao hàng.
 
